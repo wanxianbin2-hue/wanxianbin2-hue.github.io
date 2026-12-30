@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+
+  <!-- [可自定义] 网站标题与 SEO 描述 -->
+  <title>个人作品集 — 亚马逊电商视觉设计师</title>
+  <meta name="description" content="亚马逊电商视觉设计师个人作品集：专注高点击主图、卖点信息图、高级 A+ 页面、品牌旗舰店与 3D 产品渲染，用设计助力出海品牌提升转化。">
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32.6 31.3'%3E%3Crect width='32.6' height='31.3' rx='7' fill='%23000'/%3E%3Cpath d='M5.85 4 V19.5 A5.2 5.2 0 0 0 16.25 19.5 V11.2 A5.2 5.2 0 0 1 26.65 11.2 V27.3' fill='none' stroke='%23f1f1f1' stroke-width='4.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- 思源黑体 + 英文展示体 Poppins + 手写签名体 Dancing Script，离线无缝回退本地字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Poppins:wght@500;700;800&display=swap">
+
+  <script>
+    /* Set the entrance state before first paint; without JS the page stays visible. */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('has-entrance');
+    }
+  </script>
+  <link rel="stylesheet" href="./css/styles.css?v=38">
+</head>
+<body>
+  <!-- ========================================================================
+       [可自定义] 跑马灯 SVG 图标符号库（对应亚马逊电商核心设计能力）
+       ======================================================================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-listing" viewBox="0 0 34 34">
+      <defs>
+        <linearGradient id="g-list1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#dedede"/>
+          <stop offset="1" stop-color="#9a9a9a"/>
+        </linearGradient>
+        <linearGradient id="g-list2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6e6e6e"/>
+          <stop offset="1" stop-color="#4d4d4d"/>
+        </linearGradient>
+      </defs>
+      <rect x="2.5" y="4.5" width="29" height="25" rx="6" fill="url(#g-list2)"/>
+      <rect x="4.5" y="6.5" width="25" height="21" rx="4.2" fill="url(#g-list1)"/>
+      <circle cx="12" cy="13" r="2.6" fill="#ffffff"/>
+      <path d="M6.5 24.5 L14 16.5 L19.2 21.5 L23 17.8 L27.5 24.5 Z" fill="#686868"/>
+    </symbol>
+
+    <symbol id="i-infographic" viewBox="0 0 34 34">
+      <defs>
+        <linearGradient id="gl1" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#d6d6d6"/>
+          <stop offset="1" stop-color="#c6c6c6"/>
+        </linearGradient>
+        <linearGradient id="gl2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#9c9c9c"/>
+          <stop offset="1" stop-color="#939393"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(0.8 0.9)">
+        <path d="M11.21 16.81 Q12.50 12.50 16.88 11.46 L29.12 8.54 Q33.50 7.50 32.21 11.81 L28.79 23.19 Q27.50 27.50 23.12 28.54 L10.88 31.46 Q6.50 32.50 7.79 28.19 Z" fill="url(#gl1)"/>
+        <path d="M5.21 9.81 Q6.50 5.50 10.88 4.46 L23.12 1.54 Q27.50 0.50 26.21 4.81 L22.79 16.19 Q21.50 20.50 17.12 21.54 L4.88 24.46 Q0.50 25.50 1.79 21.19 Z" fill="url(#gl2)"/>
+      </g>
+    </symbol>
+
+    <symbol id="i-aplus" viewBox="0 0 34 34">
+      <defs>
+        <linearGradient id="g-ap1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e2e2e2"/>
+          <stop offset="1" stop-color="#a6a6a6"/>
+        </linearGradient>
+      </defs>
+      <rect x="3" y="3" width="28" height="11" rx="3.5" fill="url(#g-ap1)"/>
+      <rect x="3" y="16.5" width="12.5" height="14.5" rx="3.5" fill="#9c9c9c"/>
+      <rect x="18.5" y="16.5" width="12.5" height="6.2" rx="2.6" fill="#cfcfcf"/>
+      <rect x="18.5" y="24.8" width="12.5" height="6.2" rx="2.6" fill="#7c7c7c"/>
+    </symbol>
+
+    <symbol id="i-store" viewBox="0 0 34 34">
+      <defs>
+        <linearGradient id="g-st1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e4e4e4"/>
+          <stop offset="1" stop-color="#9e9e9e"/>
+        </linearGradient>
+      </defs>
+      <path d="M5 11.5 L7.5 4.5 H26.5 L29 11.5 C29 14.3 26.7 16 24.2 16 C22.3 16 20.8 14.9 20.2 13.5 C19.5 14.9 18.4 16 17 16 C15.6 16 14.5 14.9 13.8 13.5 C13.2 14.9 11.7 16 9.8 16 C7.3 16 5 14.3 5 11.5 Z" fill="url(#g-st1)"/>
+      <path d="M7 18 H27 V27.5 C27 29.2 25.7 30.5 24 30.5 H10 C8.3 30.5 7 29.2 7 27.5 Z" fill="#888888"/>
+      <rect x="13.5" y="21.5" width="7" height="9" rx="1.8" fill="#dfdfdf"/>
+    </symbol>
+
+    <symbol id="i-render3d" viewBox="0 0 34 34">
+      <polygon points="17,2.5 30,9.8 17,17.2 4,9.8" fill="#e6e6e6"/>
+      <polygon points="4,9.8 17,17.2 17,31.5 4,24.2" fill="#9c9c9c"/>
+      <polygon points="30,9.8 17,17.2 17,31.5 30,24.2" fill="#6f6f6f"/>
+    </symbol>
+
+    <symbol id="i-packaging" viewBox="0 0 34 34">
+      <defs>
+        <linearGradient id="gc1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#a9a9a9"/>
+          <stop offset="1" stop-color="#7d7d7d"/>
+        </linearGradient>
+      </defs>
+      <circle cx="17" cy="17" r="15" fill="url(#gc1)"/>
+      <path d="M17 2a15 15 0 0 1 0 30z" fill="#d2d2d2"/>
+      <circle cx="17" cy="17" r="5.8" fill="#efefef"/>
+    </symbol>
+  </svg>
+
+  <!-- ======================================================================
+       1. 顶部常驻悬浮毛玻璃胶囊导航栏 / Fixed Floating Glass Navigation
+       置于 .page 外部确保滚动至任意页面始终悬浮显示在最顶层
+       ====================================================================== -->
+  <header class="nav" id="nav">
+    <nav aria-label="主导航">
+      <div class="nav__row">
+        <!-- [可自定义] 左上角两行身份标识（纯文字透明底，无橙色背景） -->
+        <a class="brand" href="#top" aria-label="返回首页 — 个人作品集 亚马逊电商视觉设计师">
+          <span class="brand__name">个人作品集</span>
+          <span class="brand__role">亚马逊电商视觉设计师</span>
+        </a>
+
+        <!-- [可自定义] 中间导航栏目（对应页面二、三、四） -->
+        <ul class="nav__links" id="menu">
+          <li><a href="#about">工作经历</a></li>
+          <li><a href="#work">精选作品</a></li>
+          <li><a href="#strengths">个人优势</a></li>
+          <li class="cta-item"><a class="btn-nav" href="#contact">联系我</a></li>
+        </ul>
+
+        <!-- [可自定义] 右侧日蚀橙发光胶囊按钮 -->
+        <a class="btn-nav" href="#contact">联系我</a>
+
+        <!-- 移动端汉堡按钮 -->
+        <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="打开菜单">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path class="l1" d="M3 6.5h14"/>
+            <path class="l2" d="M3 13.5h14"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="page" id="top">
+    <!-- 全屏氛围底色（随窗口无限延伸，消除超宽屏黑边割裂感） -->
+    <div class="bg-ambient-layer" aria-hidden="true">
+      <img class="bg-scene__ambient" alt="" decoding="async" src="./assets/hero-studio-bg.jpg?v=4">
+      <div class="bg-ambient-layer__vignette"></div>
+    </div>
+
+    <!-- ======================================================================
+         2. 锁定比例居中的左右主舞台（任意窗口尺寸下，人物与文字间距恒定）
+         ====================================================================== -->
+    <div class="stage-wrap">
+      <div class="stage">
+        <!-- 首页工作室场景背景层（15秒日夜延时动画双轨无缝交叉淡入循环，人物位置与原图 1:1 像素对齐） -->
+        <div class="stage__bg" aria-hidden="true">
+          <div class="bg-scene__frame">
+            <img class="bg-scene__art" alt="" decoding="async" fetchpriority="high" src="./assets/hero-studio-bg.jpg?v=4">
+            <div class="bg-scene__video-box" id="heroVideoBox">
+              <video
+                class="bg-scene__video"
+                id="heroVideoA"
+                muted
+                playsinline
+                preload="auto"
+                src="./assets/videos/hero-studio-bg.mp4?v=rife60web"
+              ></video>
+              <video
+                class="bg-scene__video"
+                id="heroVideoB"
+                muted
+                playsinline
+                preload="auto"
+                src="./assets/videos/hero-studio-bg.mp4?v=rife60web"
+              ></video>
+            </div>
+          </div>
+          <div class="bg-scene__scrim"></div>
+        </div>
+
+        <div class="spacer spacer--top" aria-hidden="true"></div>
+
+        <!-- 个人作品集封面介绍 / Hero Intro -->
+        <main class="hero">
+          <!-- [可自定义] 视觉主标题排版组合（BIN + 星芒 + PORTFOLIO + 手写签名 + 两行理念） -->
+          <div class="hero-lockup">
+            <h1 class="lockup-title" aria-label="BIN PORTFOLIO">
+              <span class="lockup-row lockup-row--name title__line">
+                <span class="lockup-name">BIN</span>
+                <svg class="lockup-stars" viewBox="0 0 74 58" fill="currentColor" aria-hidden="true">
+                  <path class="lockup-star lockup-star--lg" d="M30 2C32.2 18.8 39.2 25.8 56 28C39.2 30.2 32.2 37.2 30 54C27.8 37.2 20.8 30.2 4 28C20.8 25.8 27.8 18.8 30 2Z"/>
+                  <path class="lockup-star lockup-star--sm" d="M59 30C60.1 38.2 63.6 41.7 71.8 42.8C63.6 43.9 60.1 47.4 59 55.6C57.9 47.4 54.4 43.9 46.2 42.8C54.4 41.7 57.9 38.2 59 30Z"/>
+                </svg>
+              </span>
+              <span class="lockup-row lockup-row--sub title__line">
+                <span class="lockup-portfolio">PORTFOLIO</span>
+                <span class="lockup-script" aria-hidden="true">Bin</span>
+              </span>
+            </h1>
+
+            <p class="lead lockup-tagline">用审美视觉与 AI 赋能，让店铺内容更快、更准、更有辨识度</p>
+          </div>
+
+          <!-- [可自定义] 主/次行动按钮（保留按钮） -->
+          <div class="actions">
+            <a class="btn btn--primary" href="#work">查看精选作品</a>
+            <a class="btn btn--ghost" href="#about">了解我的经历</a>
+          </div>
+        </main>
+
+        <div class="spacer spacer--mid" aria-hidden="true"></div>
+
+        <!-- ==================================================================
+             3. 底部 Lenticular Carousel 透镜光栅轮播（严格复刻参考视频：gap=12, borderRadius=20）
+             默认中央放大焦点 + 缓慢从右向左连续滑动；悬停触发 3D 倾角 + 细光栅彩虹折射 + 竖条纹浮现标题；
+             底部极简分段进度条与左右切页按钮，支持鼠标拖拽与点击放大
+             ================================================================== -->
+        <section class="showcase lenticular-showcase" aria-label="精选亚马逊电商设计透镜轮播">
+          <div class="showcase__viewport" id="showcaseViewport" tabindex="0" aria-label="透镜光栅作品轮播，自动从右向左缓慢滑动，悬停可体验 3D 倾角与彩虹光栅折射，按住可左右拖拽">
+            <div class="showcase__track" id="showcaseTrack">
+              <article
+                class="work-card lenticular-card"
+                data-index="0"
+                data-src="./assets/works/work-1-audio.jpg"
+                data-eyebrow="PREMIUM A+"
+                data-tag="高级 A+ 页面"
+                data-title="无线降噪耳机"
+              >
+                <div class="work-card__surface">
+                  <img src="./assets/works/work-1-audio.jpg" alt="无线降噪耳机亚马逊高级 A+ 视觉设计" draggable="false" decoding="async">
+                  <div class="lenticular-prism"></div>
+                  <div class="lenticular-ribs"></div>
+                  <div class="lenticular-caption">
+                    <span class="lenticular-caption__eyebrow">PREMIUM A+</span>
+                    <span class="lenticular-caption__title">无线降噪耳机</span>
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="work-card lenticular-card"
+                data-index="1"
+                data-src="./assets/works/work-2-coffee.jpg"
+                data-eyebrow="BRAND STORE"
+                data-tag="品牌旗舰店"
+                data-title="便携意式咖啡机"
+              >
+                <div class="work-card__surface">
+                  <img src="./assets/works/work-2-coffee.jpg" alt="便携意式咖啡机亚马逊品牌旗舰店场景渲染" draggable="false" decoding="async">
+                  <div class="lenticular-prism"></div>
+                  <div class="lenticular-ribs"></div>
+                  <div class="lenticular-caption">
+                    <span class="lenticular-caption__eyebrow">BRAND STORE</span>
+                    <span class="lenticular-caption__title">便携意式咖啡机</span>
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="work-card lenticular-card"
+                data-index="2"
+                data-src="./assets/works/work-3-power.jpg"
+                data-eyebrow="3D RENDER"
+                data-tag="3D 产品渲染"
+                data-title="户外便携电源"
+              >
+                <div class="work-card__surface">
+                  <img src="./assets/works/work-3-power.jpg" alt="户外便携电源 3D 硬核工业主图设计" draggable="false" decoding="async">
+                  <div class="lenticular-prism"></div>
+                  <div class="lenticular-ribs"></div>
+                  <div class="lenticular-caption">
+                    <span class="lenticular-caption__eyebrow">3D RENDER</span>
+                    <span class="lenticular-caption__title">户外便携电源</span>
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="work-card lenticular-card"
+                data-index="3"
+                data-src="./assets/works/work-4-skincare.jpg"
+                data-eyebrow="PACKAGING"
+                data-tag="包装与精修"
+                data-title="高端香氛视觉"
+              >
+                <div class="work-card__surface">
+                  <img src="./assets/works/work-4-skincare.jpg" alt="高端香氛瓶暗调光影包装视觉设计" draggable="false" decoding="async">
+                  <div class="lenticular-prism"></div>
+                  <div class="lenticular-ribs"></div>
+                  <div class="lenticular-caption">
+                    <span class="lenticular-caption__eyebrow">PACKAGING</span>
+                    <span class="lenticular-caption__title">高端香氛视觉</span>
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="work-card lenticular-card"
+                data-index="4"
+                data-src="./assets/works/work-5-home.jpg"
+                data-eyebrow="LIFESTYLE"
+                data-tag="卖点信息图"
+                data-title="智能香薰机"
+              >
+                <div class="work-card__surface">
+                  <img src="./assets/works/work-5-home.jpg" alt="智能香薰机居家氛围场景与卖点设计" draggable="false" decoding="async">
+                  <div class="lenticular-prism"></div>
+                  <div class="lenticular-ribs"></div>
+                  <div class="lenticular-caption">
+                    <span class="lenticular-caption__eyebrow">LIFESTYLE</span>
+                    <span class="lenticular-caption__title">智能香薰机</span>
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="work-card lenticular-card"
+                data-index="5"
+                data-src="./assets/works/work-6-keyboard.jpg"
+                data-eyebrow="LISTING HERO"
+                data-tag="Listing 主图"
+                data-title="客制化机械键盘"
+              >
+                <div class="work-card__surface">
+                  <img src="./assets/works/work-6-keyboard.jpg" alt="客制化机械键盘暗调 3D 主图渲染" draggable="false" decoding="async">
+                  <div class="lenticular-prism"></div>
+                  <div class="lenticular-ribs"></div>
+                  <div class="lenticular-caption">
+                    <span class="lenticular-caption__eyebrow">LISTING HERO</span>
+                    <span class="lenticular-caption__title">客制化机械键盘</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 底部极简分段指示条与左右切页控制（复刻参考视频底部导航条） -->
+          <div class="lenticular-controls" aria-label="轮播控制">
+            <button class="lenticular-nav" id="lenticularPrev" type="button" aria-label="上一张作品">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5"/>
+              </svg>
+            </button>
+            <div class="lenticular-dots" id="lenticularDots" role="tablist" aria-label="选择作品"></div>
+            <button class="lenticular-nav" id="lenticularNext" type="button" aria-label="下一张作品">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3.5L10.5 8L6 12.5"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       第二页：个人简历 / WORK EXPERIENCE（点击“工作经历”或“了解我的经历”平滑滚动至此）
+       ======================================================================== -->
+  <section class="resume-page" id="about" aria-labelledby="resumeHeading">
+    <!-- Grainient WebGL2 丝绸颗粒流体渐变背景（暖暗棕褐 + 日蚀灼橙，支持鼠标搅动与点击旋涡，上下羽化无缝衔接） -->
+    <div class="grainient-container resume__grainient" id="grainientBg" aria-hidden="true">
+      <canvas class="grainient-canvas" id="grainientCanvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="resume__ambient" aria-hidden="true"></div>
+    <div class="resume__watermark" aria-hidden="true">XIAO</div>
+
+    <div class="resume__inner">
+      <!-- 顶部主标题区 -->
+      <header class="resume__header">
+        <div class="resume__heading-group">
+          <div class="resume__title-row">
+            <h2 class="resume__title" id="resumeHeading">WORK EXPERIENCE</h2>
+            <svg class="resume__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 6L18 18"/>
+              <path d="M18 8V18H8"/>
+            </svg>
+          </div>
+          <p class="resume__subtitle">个人经历</p>
+        </div>
+
+        <a class="resume__back" href="#top" aria-label="返回首页封面">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 13V3"/>
+            <path d="M3.5 7.5L8 3l4.5 4.5"/>
+          </svg>
+          <span>返回封面</span>
+        </a>
+      </header>
+
+      <!-- 中部左右分栏：左侧圆角人物形象卡 + 右侧个人介绍 / 信息 / 数据 / 标签 -->
+      <div class="resume__profile">
+        <!-- [可自定义] 左侧人物形象展示卡 -->
+        <div class="resume__avatar-card">
+          <img class="resume__avatar-img" src="./assets/hero-bg.jpg" alt="个人 3D 形象展示" loading="lazy" decoding="async">
+          <div class="resume__avatar-ribbon">8 YEARS / Visual, Brand &amp; AI Design</div>
+        </div>
+
+        <!-- [可自定义] 右侧个人简介与核心数据 -->
+        <div class="resume__bio">
+          <p class="resume__eyebrow">ABOUT ME</p>
+          <h3 class="resume__greeting">Hi, I am XiaoYang!</h3>
+          <p class="resume__desc">
+            我把视觉系统、品牌叙事和 AI 工作流揉成一套能落地的设计战斗力。擅长从 0 到 1 搭建风格方向，<br class="br-lg">
+            让产品、短视频和电商视觉更有记忆点，也更能打。
+          </p>
+
+          <!-- 2×2 基础信息网格 -->
+          <dl class="resume__info-grid">
+            <div class="resume__info-item">
+              <dt>当前身份</dt>
+              <dd>AI Visual Designer</dd>
+            </div>
+            <div class="resume__info-item">
+              <dt>服务方向</dt>
+              <dd>Brand / 3D / AIGC</dd>
+            </div>
+            <div class="resume__info-item">
+              <dt>手机</dt>
+              <dd>176******62</dd>
+            </div>
+            <div class="resume__info-item">
+              <dt>邮箱</dt>
+              <dd>187******91@qq.com</dd>
+            </div>
+          </dl>
+
+          <!-- 3 项核心成就数据 -->
+          <div class="resume__stats">
+            <div class="resume__stat">
+              <strong class="resume__stat-num">8+</strong>
+              <span class="resume__stat-label">设计经验</span>
+            </div>
+            <div class="resume__stat">
+              <strong class="resume__stat-num">30+</strong>
+              <span class="resume__stat-label">项目落地</span>
+            </div>
+            <div class="resume__stat">
+              <strong class="resume__stat-num">500+</strong>
+              <span class="resume__stat-label">视觉页面</span>
+            </div>
+          </div>
+
+          <!-- NOW BUILDING 进行中的项目标签 -->
+          <div class="resume__building">
+            <div class="resume__building-left">
+              <p class="resume__eyebrow">NOW BUILDING</p>
+              <ul class="resume__tags">
+                <li>品牌视觉系统</li>
+                <li>AIGC 视觉工作流</li>
+                <li>短视频封面体系</li>
+                <li>电商营销视觉</li>
+              </ul>
+            </div>
+            <span class="resume__building-side">进行中的项目</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部横向工作经历时间轴：CAREER PATH / 工作经历 -->
+      <div class="resume__career">
+        <div class="resume__career-head">
+          <span class="resume__eyebrow">CAREER PATH</span>
+          <span class="resume__career-cn">工作经历</span>
+        </div>
+
+        <ol class="timeline">
+          <li class="timeline__item is-current">
+            <div class="timeline__axis" aria-hidden="true">
+              <svg class="timeline__star" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+              </svg>
+              <span class="timeline__line"></span>
+            </div>
+            <time class="timeline__date">2023.04–至今</time>
+            <h4 class="timeline__company">未来影像科技有限公司</h4>
+            <span class="timeline__role">AI 设计师 / 视觉设计负责人</span>
+            <p class="timeline__summary">
+              负责 AIGC 视觉流程搭建与 AI 设计项目主导<br>
+              覆盖品牌视觉、产品宣传图、短视频封面与电商营销图
+            </p>
+          </li>
+
+          <li class="timeline__item is-mid">
+            <div class="timeline__axis" aria-hidden="true">
+              <svg class="timeline__star" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+              </svg>
+              <span class="timeline__line"></span>
+            </div>
+            <time class="timeline__date">2020.09–2023.03</time>
+            <h4 class="timeline__company">星火智能科技有限公司</h4>
+            <span class="timeline__role">AIGC 设计师</span>
+            <p class="timeline__summary">
+              将 AI 工具应用于创意发散、概念图与营销素材生成<br>
+              负责素材筛选、二次精修、风格统一与落地应用
+            </p>
+          </li>
+
+          <li class="timeline__item is-past">
+            <div class="timeline__axis" aria-hidden="true">
+              <svg class="timeline__star" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+              </svg>
+              <span class="timeline__line"></span>
+            </div>
+            <time class="timeline__date">2018.07–2020.08</time>
+            <h4 class="timeline__company">云象互动科技有限公司</h4>
+            <span class="timeline__role">视觉设计师</span>
+            <p class="timeline__summary">
+              负责运营视觉、广告投放素材与 H5 活动页设计<br>
+              参与品牌升级，输出视觉规范、图标组件和活动模板
+            </p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       第三页：视觉作品展示 / SELECTED WORKS（点击“精选作品”或“查看精选作品”平滑滚动至此）
+       ======================================================================== -->
+  <section class="works-page" id="work" aria-labelledby="worksHeading">
+    <!-- GradientASCII WebGL2 动态光影字符背景：滑到第三屏时触发显现并固定锚定在第三屏内，不随页面滚动跟随 -->
+    <div class="gradient-ascii-container works__ascii" id="gradientAsciiBg" aria-hidden="true">
+      <canvas class="gradient-ascii-canvas" id="gradientAsciiCanvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="works__ambient" aria-hidden="true"></div>
+    <div class="works__watermark" aria-hidden="true">YANG</div>
+
+    <div class="works__inner">
+      <!-- 顶部标题区 -->
+      <header class="works__header">
+        <div class="works__heading-group">
+          <div class="works__title-row">
+            <h2 class="works__title" id="worksHeading">SELECTED WORKS</h2>
+            <svg class="works__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 6L18 18"/>
+              <path d="M18 8V18H8"/>
+            </svg>
+          </div>
+          <p class="works__subtitle">视觉作品</p>
+        </div>
+
+        <a class="resume__back" href="#top" aria-label="返回首页封面">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 13V3"/>
+            <path d="M3.5 7.5L8 3l4.5 4.5"/>
+          </svg>
+          <span>返回封面</span>
+        </a>
+      </header>
+
+      <!-- 核心设计能力跑马灯条（已移至视觉作品栏目中，搭载 BorderGlow 边缘流光边框） -->
+      <div class="logos works__logos border-glow-card" id="services" role="region" aria-label="核心设计能力">
+        <span class="edge-light" aria-hidden="true"></span>
+        <div class="border-glow-inner works__logos-inner">
+          <div class="logos__viewport">
+            <div class="logos__track">
+              <!-- Group 1 -->
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-listing"/></svg><span>Listing 主图</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-infographic"/></svg><span>卖点信息图</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-aplus"/></svg><span>高级 A+ 页面</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-store"/></svg><span>品牌旗舰店</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-render3d"/></svg><span>3D 产品渲染</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-packaging"/></svg><span>产品包装视觉</span></div>
+              <!-- Group 2 -->
+              <div class="logo"><svg aria-hidden="true"><use href="#i-listing"/></svg><span>Listing 主图</span></div>
+              <div class="logo"><svg aria-hidden="true"><use href="#i-infographic"/></svg><span>卖点信息图</span></div>
+              <div class="logo"><svg aria-hidden="true"><use href="#i-aplus"/></svg><span>高级 A+ 页面</span></div>
+              <div class="logo"><svg aria-hidden="true"><use href="#i-store"/></svg><span>品牌旗舰店</span></div>
+              <div class="logo"><svg aria-hidden="true"><use href="#i-render3d"/></svg><span>3D 产品渲染</span></div>
+              <div class="logo"><svg aria-hidden="true"><use href="#i-packaging"/></svg><span>产品包装视觉</span></div>
+              <!-- Group 3 -->
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-listing"/></svg><span>Listing 主图</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-infographic"/></svg><span>卖点信息图</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-aplus"/></svg><span>高级 A+ 页面</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-store"/></svg><span>品牌旗舰店</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-render3d"/></svg><span>3D 产品渲染</span></div>
+              <div class="logo" aria-hidden="true"><svg aria-hidden="true"><use href="#i-packaging"/></svg><span>产品包装视觉</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 非对称三图 Bento 网格（搭载 React Bits BorderGlow 鼠标追踪定向流光边框） -->
+      <div class="works__bento">
+        <!-- [可自定义] 左上卡片：3D 产品摄影 -->
+        <article
+          class="bento-card border-glow-card bento-card--top-left"
+          tabindex="0"
+          role="button"
+          data-tag="3D 产品摄影"
+          data-title="产品造型 / 材质光影 / 电商视觉"
+          aria-label="预览 3D 产品摄影作品"
+        >
+          <span class="edge-light" aria-hidden="true"></span>
+          <div class="border-glow-inner bento-card__inner">
+            <img class="bento-card__img" src="./assets/works/work-3-power.jpg" alt="3D 产品摄影 — 产品造型与材质光影电商视觉" loading="lazy" decoding="async">
+            <span class="bento-card__corner" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 11.5L11.5 4.5"/>
+                <path d="M6 4.5H11.5V10"/>
+              </svg>
+            </span>
+            <div class="bento-card__overlay">
+              <h3 class="bento-card__title">3D 产品摄影</h3>
+              <p class="bento-card__sub">产品造型 / 材质光影 / 电商视觉</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- [可自定义] 左下卡片：空间视觉氛围 -->
+        <article
+          class="bento-card border-glow-card bento-card--bottom-left"
+          tabindex="0"
+          role="button"
+          data-tag="空间视觉氛围"
+          data-title="场景搭建 / 色彩情绪 / 视觉叙事"
+          aria-label="预览空间视觉氛围作品"
+        >
+          <span class="edge-light" aria-hidden="true"></span>
+          <div class="border-glow-inner bento-card__inner">
+            <img class="bento-card__img" src="./assets/works/work-5-home.jpg" alt="空间视觉氛围 — 场景搭建与色彩情绪视觉叙事" loading="lazy" decoding="async">
+            <span class="bento-card__corner" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 11.5L11.5 4.5"/>
+                <path d="M6 4.5H11.5V10"/>
+              </svg>
+            </span>
+            <div class="bento-card__overlay">
+              <h3 class="bento-card__title">空间视觉氛围</h3>
+              <p class="bento-card__sub">场景搭建 / 色彩情绪 / 视觉叙事</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- [可自定义] 右侧方形大卡：角色与潮流 -->
+        <article
+          class="bento-card border-glow-card bento-card--right"
+          tabindex="0"
+          role="button"
+          data-tag="角色与潮流"
+          data-title="IP 形象 / 3D 插画 / 风格推演"
+          aria-label="预览角色与潮流作品"
+        >
+          <span class="edge-light" aria-hidden="true"></span>
+          <div class="border-glow-inner bento-card__inner">
+            <img class="bento-card__img" src="./assets/works/work-4-skincare.jpg" alt="角色与潮流 — IP 形象与 3D 风格视觉" loading="lazy" decoding="async">
+            <span class="bento-card__corner" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 11.5L11.5 4.5"/>
+                <path d="M6 4.5H11.5V10"/>
+              </svg>
+            </span>
+            <div class="bento-card__overlay">
+              <h3 class="bento-card__title">角色与潮流</h3>
+              <p class="bento-card__sub">IP 形象 / 3D 插画 / 风格推演</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       第四页：个人优势 / CORE STRENGTHS（默认高级灰，鼠标悬停切换日蚀橙并弹出动效标签）
+       ======================================================================== -->
+  <section class="strengths-page" id="strengths" aria-labelledby="strengthsHeading">
+    <!-- LetterGlitch WebGL2 动态字符故障矩阵背景（日蚀暖橙 + 琥珀金 + 暖白，顶部羽化无缝承接第三屏） -->
+    <div class="letter-glitch strengths__glitch" id="letterGlitchBg" aria-hidden="true">
+      <canvas class="letter-glitch-canvas" id="letterGlitchCanvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="strengths__ambient" aria-hidden="true"></div>
+
+    <div class="strengths__inner">
+      <!-- 顶部标题行 -->
+      <header class="strengths__header">
+        <div class="strengths__heading-group">
+          <div class="strengths__title-row">
+            <h2 class="strengths__title" id="strengthsHeading">CORE STRENGTHS</h2>
+            <svg class="strengths__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 6L18 18"/>
+              <path d="M18 8V18H8"/>
+            </svg>
+          </div>
+          <p class="strengths__subtitle">个人优势</p>
+        </div>
+
+        <a class="resume__back" href="#top" aria-label="返回首页封面">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 13V3"/>
+            <path d="M3.5 7.5L8 3l4.5 4.5"/>
+          </svg>
+          <span>返回封面</span>
+        </a>
+      </header>
+
+      <!-- 上 2 下 3 交互优势卡片网格 -->
+      <div class="strengths__grid">
+        <!-- 01 完整项目主导能力 -->
+        <article class="strength-card strength-card--wide" tabindex="0">
+          <div class="strength-card__top">
+            <span class="strength-card__num">01</span>
+            <span class="strength-card__kind">CORE</span>
+          </div>
+          <h3 class="strength-card__title">完整项目主导能力<span class="strength-card__dot" aria-hidden="true"></span></h3>
+
+          <!-- 悬停弹出标签组 -->
+          <div class="strength-card__pills" aria-label="关键能力标签">
+            <span class="s-pill s-pill--light s-pill--1">0-1 视觉策略定义</span>
+            <span class="s-pill s-pill--dark s-pill--2">全案落地与节奏把控</span>
+            <span class="s-pill s-pill--tint s-pill--3">商业转化目标闭环</span>
+          </div>
+
+          <!-- 默认态右下角灰色 3D 几何装饰 -->
+          <svg class="strength-card__art" viewBox="0 0 180 150" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sa1" x1="20" y1="20" x2="150" y2="135" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#d4d4dc"/>
+                <stop offset="1" stop-color="#565660"/>
+              </linearGradient>
+              <linearGradient id="sa1b" x1="70" y1="55" x2="155" y2="140" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#9e9ea8"/>
+                <stop offset="1" stop-color="#2c2c34"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="102" cy="86" rx="54" ry="38" transform="rotate(-24 102 86)" fill="url(#sa1)" opacity="0.72"/>
+            <circle cx="128" cy="112" r="28" fill="url(#sa1b)" opacity="0.88"/>
+            <path d="M122 54L130 82L158 90L130 98L122 126L114 98L86 90L114 82Z" fill="#e8e8ee" fill-opacity="0.28" stroke="#e4e4ec" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+        </article>
+
+        <!-- 02 品牌视觉体系搭建 -->
+        <article class="strength-card strength-card--wide" tabindex="0">
+          <div class="strength-card__top">
+            <span class="strength-card__num">02</span>
+            <span class="strength-card__kind">CORE</span>
+          </div>
+          <h3 class="strength-card__title">品牌视觉体系搭建<span class="strength-card__dot" aria-hidden="true"></span></h3>
+
+          <!-- 悬停弹出标签组（与参考图 02 保持一致） -->
+          <div class="strength-card__pills" aria-label="关键能力标签">
+            <span class="s-pill s-pill--light s-pill--1">品牌识别系统梳理</span>
+            <span class="s-pill s-pill--dark s-pill--2">视觉规范与延展模板</span>
+            <span class="s-pill s-pill--tint s-pill--3">统一多渠道传播质感</span>
+          </div>
+
+          <svg class="strength-card__art" viewBox="0 0 180 150" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sa2" x1="35" y1="25" x2="155" y2="135" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#dcdce4"/>
+                <stop offset="1" stop-color="#4e4e58"/>
+              </linearGradient>
+            </defs>
+            <rect x="64" y="42" width="66" height="66" rx="18" transform="rotate(-16 97 75)" fill="url(#sa2)" opacity="0.65"/>
+            <rect x="92" y="64" width="58" height="58" rx="16" transform="rotate(14 121 93)" fill="#2a2a32" stroke="#c8c8d2" stroke-width="1.8" opacity="0.88"/>
+            <circle cx="122" cy="92" r="14" fill="#e6e6ee" opacity="0.5"/>
+          </svg>
+        </article>
+
+        <!-- 03 AI 设计提效 -->
+        <article class="strength-card strength-card--narrow" tabindex="0">
+          <div class="strength-card__top">
+            <span class="strength-card__num">03</span>
+            <span class="strength-card__kind">SYSTEM</span>
+          </div>
+          <h3 class="strength-card__title">AI 设计提效<span class="strength-card__dot" aria-hidden="true"></span></h3>
+
+          <div class="strength-card__pills" aria-label="关键能力标签">
+            <span class="s-pill s-pill--light s-pill--1">AIGC 风格工作流</span>
+            <span class="s-pill s-pill--dark s-pill--2">概念发散与批量出图</span>
+            <span class="s-pill s-pill--tint s-pill--3">交付周期缩短 60%</span>
+          </div>
+
+          <svg class="strength-card__art" viewBox="0 0 180 150" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sa3" x1="35" y1="60" x2="155" y2="130" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#dcdce4"/>
+                <stop offset="1" stop-color="#464650"/>
+              </linearGradient>
+            </defs>
+            <path d="M56 102C60 124 98 134 134 118C152 110 158 92 146 78C136 96 98 106 72 94Z" fill="url(#sa3)" opacity="0.85"/>
+            <circle cx="136" cy="64" r="16" stroke="#cfcfd8" stroke-width="8" opacity="0.72"/>
+            <path d="M84 52L91 74L113 81L91 88L84 110L77 88L55 81L77 74Z" fill="#e6e6ee" opacity="0.82"/>
+          </svg>
+        </article>
+
+        <!-- 04 设计管理统筹 -->
+        <article class="strength-card strength-card--narrow" tabindex="0">
+          <div class="strength-card__top">
+            <span class="strength-card__num">04</span>
+            <span class="strength-card__kind">SYSTEM</span>
+          </div>
+          <h3 class="strength-card__title">设计管理统筹<span class="strength-card__dot" aria-hidden="true"></span></h3>
+
+          <div class="strength-card__pills" aria-label="关键能力标签">
+            <span class="s-pill s-pill--light s-pill--1">多人协作与质量评审</span>
+            <span class="s-pill s-pill--dark s-pill--2">设计资产组件沉淀</span>
+            <span class="s-pill s-pill--tint s-pill--3">标准化交付流程</span>
+          </div>
+
+          <svg class="strength-card__art" viewBox="0 0 180 150" fill="none" aria-hidden="true">
+            <polygon points="104,54 146,74 116,92 74,72" fill="#d8d8e0" opacity="0.78"/>
+            <polygon points="74,72 116,92 116,108 74,88" fill="#6e6e78" opacity="0.88"/>
+            <polygon points="116,92 146,74 146,90 116,108" fill="#44444e" opacity="0.92"/>
+            <polygon points="84,82 132,104 102,124 54,102" fill="#b4b4be" opacity="0.85"/>
+            <polygon points="54,102 102,124 102,138 54,116" fill="#5c5c66" opacity="0.92"/>
+            <polygon points="102,124 132,104 132,118 102,138" fill="#32323a" opacity="0.94"/>
+            <circle cx="144" cy="64" r="10" fill="#9a9aa6" opacity="0.82"/>
+          </svg>
+        </article>
+
+        <!-- 05 跨部门协同 -->
+        <article class="strength-card strength-card--narrow" tabindex="0">
+          <div class="strength-card__top">
+            <span class="strength-card__num">05</span>
+            <span class="strength-card__kind">SYSTEM</span>
+          </div>
+          <h3 class="strength-card__title">跨部门协同<span class="strength-card__dot" aria-hidden="true"></span></h3>
+
+          <div class="strength-card__pills" aria-label="关键能力标签">
+            <span class="s-pill s-pill--light s-pill--1">产品运营需求对齐</span>
+            <span class="s-pill s-pill--dark s-pill--2">高效沟通快速迭代</span>
+            <span class="s-pill s-pill--tint s-pill--3">推动视觉商业落地</span>
+          </div>
+
+          <svg class="strength-card__art" viewBox="0 0 180 150" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sa5" x1="60" y1="45" x2="150" y2="135" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#dedee6"/>
+                <stop offset="1" stop-color="#484852"/>
+              </linearGradient>
+            </defs>
+            <circle cx="114" cy="92" r="36" stroke="url(#sa5)" stroke-width="22" opacity="0.8"/>
+            <path d="M58 118C74 96 116 96 146 122C122 134 82 134 58 118Z" fill="#c8c8d2" opacity="0.72"/>
+            <path d="M84 68L89 84L105 89L89 94L84 110L79 94L63 89L79 84Z" fill="#ececf2" opacity="0.82"/>
+          </svg>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       第五页：联系方式 / CONTACT（点击顶部导航“联系我”平滑滚动至此）
+       左侧超大逐字发光标语 + 发光品牌胶囊；右侧暗黑毛玻璃联系名片与二维码
+       ======================================================================== -->
+  <section class="contact-page" id="contact" aria-labelledby="contactHeading">
+    <div class="contact__ambient" aria-hidden="true"></div>
+
+    <div class="contact__inner">
+      <!-- 左侧：联系方式标签 + 逐字放大发光大标题 + 底部发光胶囊标识 -->
+      <div class="contact__left">
+        <p class="contact__eyebrow">联系方式</p>
+
+        <h2 class="contact__headline" id="contactHeading" aria-label="LET'S BUILD BETTER VISUAL SYSTEMS">
+          <span class="contact__line" aria-hidden="true">
+            <span class="c-char">L</span><span class="c-char">E</span><span class="c-char">T</span><span class="c-char">&rsquo;</span><span class="c-char">S</span><span class="c-space">&nbsp;</span><span class="c-char">B</span><span class="c-char">U</span><span class="c-char">I</span><span class="c-char">L</span><span class="c-char">D</span>
+          </span>
+          <span class="contact__line" aria-hidden="true">
+            <span class="c-char">B</span><span class="c-char">E</span><span class="c-char">T</span><span class="c-char">T</span><span class="c-char">E</span><span class="c-char">R</span><span class="c-space">&nbsp;</span><span class="c-char">V</span><span class="c-char">I</span><span class="c-char">S</span><span class="c-char">U</span><span class="c-char">A</span><span class="c-char">L</span>
+          </span>
+          <span class="contact__line contact__line--last" aria-hidden="true">
+            <span class="c-char">S</span><span class="c-char">Y</span><span class="c-char">S</span><span class="c-char">T</span><span class="c-char">E</span><span class="c-char">M</span><span class="c-char">S</span>
+            <svg class="contact__arrow" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M8 8L28 28"/>
+              <path d="M28 11V28H11"/>
+            </svg>
+          </span>
+        </h2>
+
+        <a class="contact__badge" href="#top" aria-label="返回顶部 — BIN">
+          <svg class="contact__badge-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/>
+          </svg>
+          <span>BIN</span>
+        </a>
+      </div>
+
+      <!-- 右侧：暗调磨砂联系名片（手机 / 微信号 / 邮箱 + 发光二维码框） -->
+      <aside class="contact-card" aria-label="个人联系信息">
+        <p class="contact-card__title">CONTACT</p>
+
+        <ul class="contact-card__list">
+          <li class="contact-card__item">
+            <button class="contact-card__row" type="button" data-copy="176******62" aria-label="复制手机号 176******62">
+              <span class="contact-card__label">手机：176******62</span>
+              <span class="contact-card__copied" aria-hidden="true">已复制</span>
+            </button>
+          </li>
+          <li class="contact-card__item">
+            <button class="contact-card__row" type="button" data-copy="emo**ss" aria-label="复制微信号 emo**ss">
+              <span class="contact-card__label">微信号：emo**ss</span>
+              <span class="contact-card__copied" aria-hidden="true">已复制</span>
+            </button>
+          </li>
+          <li class="contact-card__item">
+            <button class="contact-card__row" type="button" data-copy="187*****91@qq.com" aria-label="复制邮箱 187*****91@qq.com">
+              <span class="contact-card__label">邮箱：187*****91@qq.com</span>
+              <span class="contact-card__copied" aria-hidden="true">已复制</span>
+            </button>
+          </li>
+        </ul>
+
+        <p class="contact-card__tagline">Visual, Brand &amp; AI Design</p>
+
+        <!-- [可自定义] 微信二维码展示框：如需使用真实微信二维码，直接将下方 SVG 替换为 <img src="./assets/wechat-qr.png" alt="微信二维码"> 即可 -->
+        <div class="contact-card__qr" role="img" aria-label="微信联系二维码示意">
+          <svg class="contact-card__qr-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- 左上定位框 -->
+            <rect x="6" y="6" width="28" height="28" rx="4" stroke="#ffffff" stroke-width="5.5"/>
+            <rect x="14.5" y="14.5" width="11" height="11" rx="1.8" fill="#ffffff"/>
+            <!-- 右上定位框 -->
+            <rect x="66" y="6" width="28" height="28" rx="4" stroke="#ffffff" stroke-width="5.5"/>
+            <rect x="74.5" y="14.5" width="11" height="11" rx="1.8" fill="#ff942e"/>
+            <!-- 左下定位框 -->
+            <rect x="6" y="66" width="28" height="28" rx="4" stroke="#ffffff" stroke-width="5.5"/>
+            <rect x="14.5" y="74.5" width="11" height="11" rx="1.8" fill="#ffffff"/>
+            <!-- 中间及右下像素点阵（白 + 日蚀橙微光点缀） -->
+            <rect x="44" y="8" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="54" y="16" width="7" height="7" rx="1.5" fill="#ff942e"/>
+            <rect x="44" y="25" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="42" y="42" width="8" height="8" rx="1.5" fill="#ff942e"/>
+            <rect x="54" y="42" width="8" height="8" rx="1.5" fill="#ffffff"/>
+            <rect x="68" y="43" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="82" y="43" width="8" height="8" rx="1.5" fill="#ff942e"/>
+            <rect x="12" y="45" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="26" y="45" width="7" height="7" rx="1.5" fill="#ff942e"/>
+            <rect x="44" y="56" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="57" y="57" width="7" height="7" rx="1.5" fill="#ff942e"/>
+            <rect x="70" y="56" width="8" height="8" rx="1.5" fill="#ffffff"/>
+            <rect x="84" y="58" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="44" y="70" width="8" height="8" rx="1.5" fill="#ff942e"/>
+            <rect x="57" y="70" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="72" y="72" width="7" height="7" rx="1.5" fill="#ff942e"/>
+            <rect x="85" y="70" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="44" y="84" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="58" y="83" width="8" height="8" rx="1.5" fill="#ffffff"/>
+            <rect x="72" y="85" width="7" height="7" rx="1.5" fill="#ffffff"/>
+            <rect x="84" y="84" width="8" height="8" rx="1.5" fill="#ff942e"/>
+          </svg>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 点击作品卡片后的大图预览弹层 -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="作品大图预览">
+    <div class="lightbox__backdrop" data-close></div>
+    <figure class="lightbox__dialog">
+      <button class="lightbox__close" type="button" aria-label="关闭预览" data-close>&times;</button>
+      <img class="lightbox__img" id="lightboxImg" alt="">
+      <figcaption class="lightbox__caption">
+        <span class="lightbox__tag" id="lightboxTag"></span>
+        <span class="lightbox__title" id="lightboxTitle"></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <script src="./js/main.js?v=31" defer></script>
+</body>
+</html>
