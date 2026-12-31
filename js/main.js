@@ -352,14 +352,19 @@
     lightboxOpen = false;
   }
 
+  window.__openPortfolioLightbox = openLightbox;
+
   if (lightbox) {
     lightbox.addEventListener('click', function (e) {
       if (e.target && e.target.hasAttribute('data-close')) closeLightbox();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && lightboxOpen) closeLightbox();
+      if (e.key === 'Escape' && lightboxOpen) {
+        e.stopImmediatePropagation();
+        closeLightbox();
+      }
     });
-    document.querySelectorAll('.bento-card').forEach(function (card) {
+    document.querySelectorAll('.bento-card:not(.bento-card--catalog-trigger)').forEach(function (card) {
       card.addEventListener('click', function () { openLightbox(card); });
       card.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -3853,4 +3858,1235 @@
       { passive: true }
     );
   });
+})();
+
+// 12. Page 3 全屏扇形画廊弹窗 — 点击第三屏右侧卡片全屏展开 3:4 五联拱形滑块（支持连续多页拖拽 + 甩动惯性 + 键盘/滚轮/左右按钮 + 点击中卡放大）
+(function initCatalogDisplay() {
+  var trigger = document.getElementById('catalogTrigger');
+  var modal = document.getElementById('catalogModal');
+  var fan = document.getElementById('catalogFan');
+  var prevBtn = document.getElementById('catalogPrev');
+  var nextBtn = document.getElementById('catalogNext');
+  var countEl = document.getElementById('catalogModalCount');
+  if (!trigger || !modal || !fan) return;
+
+  var items = Array.prototype.slice.call(fan.querySelectorAll('.catalog-fan__item'));
+  var total = items.length;
+  if (!total) return;
+
+  var lightbox = document.getElementById('lightbox');
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 连续浮点位置（默认以第 1 张“FT-095H 手部按摩器”居中）
+  var pos = 0;
+  var targetPos = pos;
+  var vel = 0;
+
+  var modalOpen = false;
+  var closeTimer = 0;
+  var rafId = 0;
+  var lastTime = 0;
+  var cachedScale = 1;
+  var lastCounterIdx = -1;
+
+  // 连续拖拽状态
+  var dragPointerId = null;
+  var dragStartX = 0;
+  var dragStartPos = 0;
+  var dragLastX = 0;
+  var dragLastTime = 0;
+  var dragVel = 0;
+  var dragMoved = 0;
+  var suppressClickUntil = 0;
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function readScale() {
+    var baseW = items[0] ? items[0].offsetWidth : 0;
+    if (baseW > 0) {
+      cachedScale = baseW / 324;
+    } else {
+      cachedScale = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+    }
+  }
+
+  function wrapDiff(diff) {
+    var half = total * 0.5;
+    while (diff > half) diff -= total;
+    while (diff < -half) diff += total;
+    return diff;
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    var t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function render() {
+    var s = cachedScale;
+    var wrappedPos = ((pos % total) + total) % total;
+    var nearestIndex = ((Math.round(pos) % total) + total) % total;
+
+    if (countEl && nearestIndex !== lastCounterIdx) {
+      lastCounterIdx = nearestIndex;
+      countEl.textContent = pad2(nearestIndex + 1) + ' / ' + pad2(total);
+    }
+
+    for (var i = 0; i < total; i++) {
+      var diff = wrapDiff(i - wrappedPos);
+      var abs = Math.abs(diff);
+      var el = items[i];
+
+      if (abs >= 2.48) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        el.style.zIndex = '1';
+        el.style.transform = 'translate3d(0px, ' + (110 * s).toFixed(1) + 'px, 0) scale(0.42)';
+        el.setAttribute('data-active', 'false');
+        el.setAttribute('data-slot', 'hidden');
+        el.setAttribute('aria-current', 'false');
+        el.tabIndex = -1;
+        continue;
+      }
+
+      // 全屏 3:4 拱形轨道函数（diff = 0 -> 0, ±1 -> ±248px, ±2 -> ±422px，1440×900 下左右留足呼吸感）
+      var sign = diff < 0 ? -1 : 1;
+      var x = sign * (285 * abs - 37 * abs * abs) * s;
+      var y = (-14 + 24 * abs + 8 * abs * abs) * s;
+      var rot = diff * 9;
+      var sc = Math.max(0.44, 1 - 0.14 * abs - 0.0175 * abs * abs);
+      var op = abs <= 1.88 ? 1 : 1 - smoothstep(1.88, 2.46, abs);
+      var bright = Math.max(0.62, 1.02 - 0.175 * Math.min(2, abs));
+      var borderA = Math.max(0.28, 0.9 - 0.28 * Math.min(2.2, abs));
+      var z = Math.round(50 - abs * 14);
+
+      var isCenter = i === nearestIndex && abs < 0.42;
+      var slotStr = abs < 2.25 ? String(Math.round(diff)) : 'hidden';
+
+      el.style.transform =
+        'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0) ' +
+        'rotate(' + rot.toFixed(2) + 'deg) ' +
+        'scale(' + sc.toFixed(4) + ')';
+      el.style.opacity = op.toFixed(3);
+      el.style.zIndex = String(z);
+      el.style.pointerEvents = op > 0.25 ? 'auto' : 'none';
+      el.style.filter = bright >= 0.995 ? 'brightness(1.02) contrast(1.03)' : 'brightness(' + bright.toFixed(3) + ')';
+      el.style.setProperty('--fan-border-a', borderA.toFixed(3));
+      el.setAttribute('data-active', isCenter ? 'true' : 'false');
+      el.setAttribute('data-slot', slotStr);
+      el.setAttribute('aria-current', isCenter ? 'true' : 'false');
+      el.tabIndex = op > 0.4 ? 0 : -1;
+    }
+  }
+
+  function startLoop() {
+    if (rafId || !modalOpen) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    rafId = 0;
+    if (!modalOpen) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (dragPointerId !== null) {
+      render();
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    if (reducedMotion) {
+      pos = targetPos;
+      vel = 0;
+      render();
+      return;
+    }
+
+    var stiffness = 76;
+    var damping = 14.2;
+    var force = (targetPos - pos) * stiffness;
+    vel += (force - vel * damping) * dt;
+    pos += vel * dt;
+
+    if (Math.abs(targetPos - pos) < 0.0008 && Math.abs(vel) < 0.004) {
+      pos = targetPos;
+      vel = 0;
+      render();
+      return;
+    }
+
+    render();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stepBy(delta) {
+    targetPos = Math.round(targetPos) + delta;
+    startLoop();
+  }
+
+  function openModal() {
+    if (modalOpen) return;
+    clearTimeout(closeTimer);
+    modalOpen = true;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    // 首帧立即按真实全屏尺寸排版，确保弹出即精准落位
+    readScale();
+    render();
+    requestAnimationFrame(function () {
+      readScale();
+      render();
+      modal.classList.add('is-open');
+    });
+  }
+
+  function closeModal() {
+    if (!modalOpen) return;
+    modalOpen = false;
+    dragPointerId = null;
+    fan.classList.remove('is-dragging');
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function () {
+      if (!modalOpen) modal.hidden = true;
+    }, reducedMotion ? 0 : 340);
+  }
+
+  // 第三屏右侧卡片触发全屏弹层
+  trigger.addEventListener('click', openModal);
+  trigger.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openModal();
+    }
+  });
+
+  // 关闭按钮与背景点击关闭
+  modal.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-catalog-close]')) {
+      closeModal();
+    }
+  });
+
+  // 左右切换按钮
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      stepBy(-1);
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      stepBy(1);
+    });
+  }
+
+  // 点击侧卡平滑旋转居中，点击居中卡打开单品 PC/手机端全案预览（未上传套图的占位卡则打开大图预览）
+  items.forEach(function (item, idx) {
+    item.addEventListener('click', function () {
+      if (!modalOpen || performance.now() < suppressClickUntil) return;
+      var wrappedPos = ((pos % total) + total) % total;
+      var diff = wrapDiff(idx - wrappedPos);
+      if (Math.abs(diff) < 0.35) {
+        var caseId = item.getAttribute('data-case');
+        if (caseId && typeof window.__openAmazonCase === 'function' && window.__openAmazonCase(caseId)) {
+          return;
+        }
+        if (typeof window.__openPortfolioLightbox === 'function') {
+          window.__openPortfolioLightbox(item);
+        }
+      } else {
+        targetPos = Math.round(pos + diff);
+        startLoop();
+      }
+    });
+  });
+
+  // 连续多页拖拽 + 甩动惯性滑行（单次拖拽或快甩可连跨 2~6+ 张作品）
+  fan.addEventListener('pointerdown', function (e) {
+    if (!modalOpen) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    readScale();
+    dragPointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragLastX = e.clientX;
+    dragLastTime = performance.now();
+    dragStartPos = pos;
+    dragVel = 0;
+    vel = 0;
+    dragMoved = 0;
+    fan.classList.add('is-dragging');
+    startLoop();
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    if (!modalOpen || dragPointerId === null || e.pointerId !== dragPointerId) return;
+    var now = performance.now();
+    var stepPx = Math.max(92, 168 * cachedScale);
+    var totalDx = e.clientX - dragStartX;
+    var stepDx = e.clientX - dragLastX;
+    var dt = Math.max(0.008, Math.min(0.06, (now - dragLastTime) / 1000));
+
+    dragMoved = Math.max(dragMoved, Math.abs(totalDx));
+    pos = dragStartPos - totalDx / stepPx;
+    targetPos = pos;
+
+    var instVel = (-stepDx / stepPx) / dt;
+    dragVel = dragVel * 0.62 + instVel * 0.38;
+
+    dragLastX = e.clientX;
+    dragLastTime = now;
+  });
+
+  function endDrag(e) {
+    if (dragPointerId === null || (e && e.pointerId !== dragPointerId)) return;
+    var now = performance.now();
+    var stale = now - dragLastTime > 95;
+    dragPointerId = null;
+    fan.classList.remove('is-dragging');
+
+    if (dragMoved >= 8) {
+      suppressClickUntil = now + 260;
+      var releaseVel = stale ? 0 : Math.max(-18, Math.min(18, dragVel));
+      var coastCards = Math.max(-total * 1.5, Math.min(total * 1.5, releaseVel * 0.36));
+      targetPos = Math.round(pos + coastCards);
+      vel = releaseVel * 0.65;
+      startLoop();
+    } else {
+      targetPos = Math.round(pos);
+      startLoop();
+    }
+  }
+
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // 横向滚轮 / 触控板双指滑动连续翻多页
+  var wheelSnapTimer = 0;
+  fan.addEventListener(
+    'wheel',
+    function (e) {
+      if (!modalOpen) return;
+      var delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 3) return;
+      e.preventDefault();
+      readScale();
+      var stepPx = Math.max(100, 185 * cachedScale);
+      pos += delta / stepPx;
+      targetPos = pos;
+      vel = 0;
+      render();
+      clearTimeout(wheelSnapTimer);
+      wheelSnapTimer = setTimeout(function () {
+        targetPos = Math.round(pos);
+        startLoop();
+      }, 110);
+    },
+    { passive: false }
+  );
+
+  // 键盘 ESC 关闭（LightBox 与单品套图弹层优先拦截）+ 左右方向键切卡
+  document.addEventListener('keydown', function (e) {
+    if (!modalOpen) return;
+    var caseModalEl = document.getElementById('caseModal');
+    if ((lightbox && !lightbox.hidden) || (caseModalEl && !caseModalEl.hidden)) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepBy(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepBy(1);
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (!modalOpen) return;
+    readScale();
+    render();
+  });
+})();
+
+// 13. 亚马逊单品套图全屏交互预览（支持 电脑端 PC 实景 / 手机端真机预览 一键切换 + 高级 A+ 多图轮播模块）
+(function initAmazonCasePreview() {
+  var modal = document.getElementById('caseModal');
+  if (!modal) return;
+
+  var lightbox = document.getElementById('lightbox');
+  var titleEl = document.getElementById('caseTitle');
+  var subtitleEl = document.getElementById('caseSubtitle');
+  var urlEl = document.getElementById('caseBrowserUrl');
+  var mbSearchEl = document.getElementById('caseMbSearchText');
+
+  var desktopView = document.getElementById('caseDesktopView');
+  var mobileView = document.getElementById('caseMobileView');
+  var overviewView = document.getElementById('caseOverviewView');
+  var overviewBoard = document.getElementById('caseOverviewBoard');
+  var phoneScreen = document.getElementById('casePhoneScreen');
+
+  var pcThumbsEl = document.getElementById('casePcThumbs');
+  var pcMainImg = document.getElementById('casePcMainImg');
+  var pcZoomBtn = document.getElementById('casePcZoom');
+  var pcPrevBtn = document.getElementById('casePcPrev');
+  var pcNextBtn = document.getElementById('casePcNext');
+  var pcImgLabel = document.getElementById('casePcImgLabel');
+  var pcCounter = document.getElementById('casePcCounter');
+  var pcInfoEl = document.getElementById('casePcInfo');
+  var pcAplusStack = document.getElementById('casePcAplusStack');
+
+  var mbGalleryEl = document.getElementById('caseMbGallery');
+  var mbTrackEl = document.getElementById('caseMbListingTrack');
+  var mbPrevBtn = document.getElementById('caseMbListingPrev');
+  var mbNextBtn = document.getElementById('caseMbListingNext');
+  var mbCounterEl = document.getElementById('caseMbListingCounter');
+  var mbDotsEl = document.getElementById('caseMbListingDots');
+  var mbProductEl = document.getElementById('caseMbProductInfo');
+  var mbAplusStack = document.getElementById('caseMbAplusStack');
+  var mbAsideEl = document.getElementById('caseMobileAside');
+
+  var deviceBtns = Array.prototype.slice.call(modal.querySelectorAll('.case-device-btn[data-device]'));
+  var jumpBtns = Array.prototype.slice.call(modal.querySelectorAll('.case-jump-btn[data-jump]'));
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // [可扩展数据结构] 后续 4 套（全腿/半腿/小腿/膝盖）只需在此追加配置即可自动拥有完整的电脑端 + 手机端实景预览
+  var AMAZON_CASES = {
+    'ft-095h': {
+      id: 'ft-095h',
+      model: 'FT-095H',
+      name: 'FT-095H 手部按摩器',
+      subtitle: '亚马逊 Listing 主副图 + 电脑端/手机端高级 A+ 全套视觉',
+      brand: 'FIT KING',
+      url: 'amazon.com/dp/FT-095H-Hand-Massager',
+      searchHint: 'Search FIT KING Hand Massager',
+      amzTitle: 'FIT KING FT-095H Cordless Hand Massager with Heat & Air Compression — Upgraded Finger Wrapped Design',
+      rating: '4.8',
+      reviews: '1,286 ratings',
+      chips: ['Finger Wrapped', '3 Modes · 3 Levels', '2 Heat Levels', '3000mAh Cordless'],
+      bullets: [
+        '升级指部全包裹气压按摩（Finger Wrapped Design），覆盖指关节、掌心、手背与手腕。',
+        '3 种按摩模式 × 3 档力度 × 2 档舒缓热敷，触控 LCD 面板直觉操控。',
+        '内置 3000mAh 大容量无线锂电，支持适配器 / 笔记本 / 充电宝多场景便携充电。',
+        '黑金礼盒视觉全案：统一奢感暗黑机身材质渲染与暖杏居家情绪色调，提升点击与转化。'
+      ],
+      mobileNote: '针对亚马逊移动端小屏浏览习惯，将全部 7 屏高级 A+ 重新排版为 4:3 移动端专版（1200×900 采样），放大核心标题字号与产品主体占比，保留 4 组交互轮播模块。',
+      listing: [
+        { src: './assets/cases/ft-095h/listing-main-1.jpg', label: '主图 1 · 佩戴礼盒白底主图' },
+        { src: './assets/cases/ft-095h/listing-main-2.jpg', label: '主图 2 · 机身立姿礼盒主图' },
+        { src: './assets/cases/ft-095h/listing-1.jpg', label: '卖点图 1 · 指部包裹与热敷主视觉' },
+        { src: './assets/cases/ft-095h/listing-2.jpg', label: '卖点图 2 · 核心结构与功能解析' },
+        { src: './assets/cases/ft-095h/listing-3.jpg', label: '卖点图 3 · 模式力度与热敷卖点' },
+        { src: './assets/cases/ft-095h/listing-4.jpg', label: '卖点图 4 · 便携续航与细节展示' },
+        { src: './assets/cases/ft-095h/listing-5.jpg', label: '卖点图 5 · 居家使用场景氛围' },
+        { src: './assets/cases/ft-095h/listing-6.jpg', label: '卖点图 6 · 适用人群与痛点共鸣' },
+        { src: './assets/cases/ft-095h/listing-7.jpg', label: '卖点图 7 · 礼盒包装与送礼场景' }
+      ],
+      aplusModules: [
+        {
+          id: 'mod-1',
+          label: '模块 1 · 核心亮点首屏',
+          desktop: ['./assets/cases/ft-095h/pc-1.jpg'],
+          mobile: ['./assets/cases/ft-095h/mb-1.jpg']
+        },
+        {
+          id: 'mod-2',
+          label: '模块 2 · 气压包裹技术',
+          desktop: ['./assets/cases/ft-095h/pc-2.jpg'],
+          mobile: ['./assets/cases/ft-095h/mb-2.jpg']
+        },
+        {
+          id: 'mod-3',
+          label: '模块 3 · 温感热敷与模式',
+          desktop: ['./assets/cases/ft-095h/pc-3.jpg'],
+          mobile: ['./assets/cases/ft-095h/mb-3.jpg']
+        },
+        {
+          id: 'mod-4',
+          label: '模块 4 · 充电与续航轮播',
+          desktop: ['./assets/cases/ft-095h/pc-4-1.jpg', './assets/cases/ft-095h/pc-4-2.jpg'],
+          mobile: ['./assets/cases/ft-095h/mb-4-1.jpg', './assets/cases/ft-095h/mb-4-2.jpg']
+        },
+        {
+          id: 'mod-5',
+          label: '模块 5 · 人性化细节轮播',
+          desktop: ['./assets/cases/ft-095h/pc-5-1.jpg', './assets/cases/ft-095h/pc-5-2.jpg'],
+          mobile: ['./assets/cases/ft-095h/mb-5-1.jpg', './assets/cases/ft-095h/mb-5-2.jpg']
+        },
+        {
+          id: 'mod-6',
+          label: '模块 6 · 多场景体验轮播',
+          desktop: ['./assets/cases/ft-095h/pc-6-1.jpg', './assets/cases/ft-095h/pc-6-2.jpg', './assets/cases/ft-095h/pc-6-3.jpg'],
+          mobile: ['./assets/cases/ft-095h/mb-6-1.jpg', './assets/cases/ft-095h/mb-6-2.jpg', './assets/cases/ft-095h/mb-6-3.jpg']
+        },
+        {
+          id: 'mod-7',
+          label: '模块 7 · 礼盒与配件轮播',
+          desktop: ['./assets/cases/ft-095h/pc-7-1.jpg', './assets/cases/ft-095h/pc-7-2.jpg'],
+          mobile: ['./assets/cases/ft-095h/mb-7-1.jpg', './assets/cases/ft-095h/mb-7-2.jpg']
+        }
+      ]
+    },
+    'ft-082a': {
+      id: 'ft-082a',
+      model: 'FT-082A',
+      name: 'FT-082A 全腿部按摩器',
+      subtitle: '亚马逊 Listing 主副图 + 电脑端/手机端高级 A+ 全套视觉',
+      brand: 'FIT KING',
+      url: 'amazon.com/dp/FT-082A-Full-Leg-Recovery-System',
+      searchHint: 'Search FIT KING Full Leg Massager',
+      amzTitle: 'FIT KING FT-082A Air Compression Recovery System — Full-Leg Coverage Boots with 8 Pressure Levels & Mini Controller',
+      rating: '4.7',
+      reviews: '2,410 ratings',
+      chips: ['Full-Leg Coverage', '30% Faster Compression', '3 Modes · 8 Levels', 'Mini Controller'],
+      bullets: [
+        '全腿包裹式气压恢复靴（足部 / 小腿 / 膝盖 / 大腿四腔联动循环加压），充放气提速 30%。',
+        '3 种专业恢复模式 × 8 档精准气压强度，搭配掌心大小便携数显遥控器，居家运动后快速舒缓。',
+        '全套视觉围绕冷峻暗调运动康复基因打造，用蓝光科技指示元素强化“专业气压恢复”认知。',
+        '完整交付 9 张高转化主副图 + 7 屏 PC 宽屏高级 A+（含 3 组轮播）+ 7 屏 4:3 手机端专版 A+。'
+      ],
+      mobileNote: '面向欧美运动恢复高频移动端访客，将 FT-082A 全部 7 屏高级 A+ 重构为 4:3 手机端专版（含模块 4、6、7 共 3 组交互轮播），强化数据图表与掌上控制器细节识别度。',
+      listing: [
+        { src: './assets/cases/ft-082a/listing-main.jpg', label: '主图 · 全腿恢复靴 + 控制器 + 收纳袋白底主图' },
+        { src: './assets/cases/ft-082a/listing-1.jpg', label: '卖点图 1 · 全腿气压恢复系统核心主视觉' },
+        { src: './assets/cases/ft-082a/listing-2.jpg', label: '卖点图 2 · 四腔梯度循环气压解析' },
+        { src: './assets/cases/ft-082a/listing-3.jpg', label: '卖点图 3 · 3 模式 × 8 档气压强度详解' },
+        { src: './assets/cases/ft-082a/listing-4.jpg', label: '卖点图 4 · 便携迷你控制器交互界面' },
+        { src: './assets/cases/ft-082a/listing-5.jpg', label: '卖点图 5 · 运动恢复与居家放松场景' },
+        { src: './assets/cases/ft-082a/listing-6.jpg', label: '卖点图 6 · 材质细节与拉链穿脱工艺' },
+        { src: './assets/cases/ft-082a/listing-7.jpg', label: '卖点图 7 · 尺码适配与适用人群指引' },
+        { src: './assets/cases/ft-082a/listing-8.jpg', label: '卖点图 8 · 便携收纳包与配件清单' }
+      ],
+      aplusModules: [
+        { id: 'mod-1', label: '模块 1 · 全腿气压系统首屏', desktop: ['./assets/cases/ft-082a/pc-1.jpg'], mobile: ['./assets/cases/ft-082a/mb-1.jpg'] },
+        { id: 'mod-2', label: '模块 2 · 核心气压循环结构', desktop: ['./assets/cases/ft-082a/pc-2.jpg'], mobile: ['./assets/cases/ft-082a/mb-2.jpg'] },
+        { id: 'mod-3', label: '模块 3 · 专业恢复技术解析', desktop: ['./assets/cases/ft-082a/pc-3.jpg'], mobile: ['./assets/cases/ft-082a/mb-3.jpg'] },
+        {
+          id: 'mod-4',
+          label: '模块 4 · 模式力度轮播',
+          desktop: ['./assets/cases/ft-082a/pc-4-1.jpg', './assets/cases/ft-082a/pc-4-2.jpg', './assets/cases/ft-082a/pc-4-3.jpg'],
+          mobile: ['./assets/cases/ft-082a/mb-4-1.jpg', './assets/cases/ft-082a/mb-4-2.jpg', './assets/cases/ft-082a/mb-4-3.jpg']
+        },
+        { id: 'mod-5', label: '模块 5 · 人体工学工艺细节', desktop: ['./assets/cases/ft-082a/pc-5.jpg'], mobile: ['./assets/cases/ft-082a/mb-5.jpg'] },
+        {
+          id: 'mod-6',
+          label: '模块 6 · 多人群场景轮播',
+          desktop: ['./assets/cases/ft-082a/pc-6-1.jpg', './assets/cases/ft-082a/pc-6-2.jpg', './assets/cases/ft-082a/pc-6-3.jpg'],
+          mobile: ['./assets/cases/ft-082a/mb-6-1.jpg', './assets/cases/ft-082a/mb-6-2.jpg', './assets/cases/ft-082a/mb-6-3.jpg']
+        },
+        {
+          id: 'mod-7',
+          label: '模块 7 · 尺码与清单轮播',
+          desktop: ['./assets/cases/ft-082a/pc-7-1.jpg', './assets/cases/ft-082a/pc-7-2.jpg'],
+          mobile: ['./assets/cases/ft-082a/mb-7-1.jpg', './assets/cases/ft-082a/mb-7-2.jpg']
+        }
+      ]
+    },
+    'qn-070a': {
+      id: 'qn-070a',
+      model: 'QN-070A',
+      name: 'QN-070A 半腿部按摩器',
+      subtitle: '亚马逊 Listing 主副图 + 电脑端/手机端高级 A+ 全套视觉',
+      brand: 'QUINEAR',
+      url: 'amazon.com/dp/QN-070A-Leg-Recovery-System',
+      searchHint: 'Search QUINEAR Leg Recovery System',
+      amzTitle: 'QUINEAR QN-070A Air Compression Leg Recovery System for Athletes — 360° Compression, 9 Intensity Levels, FSA/HSA Eligible',
+      rating: '4.8',
+      reviews: '1,890 ratings',
+      chips: ['360° Compression', '9 Intensity Levels', '3 Modes · 3 Timers', 'FSA / HSA'],
+      bullets: [
+        '专为运动人群打造的半腿气压恢复靴，支持 360° 立体气囊包裹与智能气压传感，充放气更高效。',
+        '9 档宽域力度调节 × 3 种按摩模式 × 3 档定时（20/25/30 mins），LCD 大屏清晰直读。',
+        '视觉体系采用高明度运动空间白灰底搭配 QUINEAR 活力品牌橙，凸显 FSA/HSA 专业认证信任感。',
+        '全案包含 2 版主图测试方案 + 7 张方图卖点页 + 6 屏 PC/手机端高级 A+（含 2 组 3 屏交互轮播）。'
+      ],
+      mobileNote: 'QN-070A 手机端专版完整保留 6 屏 4:3 视觉流与模块 3、5 两组三屏轮播，突出活力品牌橙图标矩阵与清晰的参数对比排版，适配移动端快速决策浏览。',
+      listing: [
+        { src: './assets/cases/qn-070a/listing-main-1.jpg', label: '主图 1 · 半腿恢复靴 + 控制器 + 收纳袋主图' },
+        { src: './assets/cases/qn-070a/listing-main-2.jpg', label: '主图 2 · 含黑金彩盒立体主图方案' },
+        { src: './assets/cases/qn-070a/listing-1.jpg', label: '卖点图 1 · 运动员恢复系统核心主视觉' },
+        { src: './assets/cases/qn-070a/listing-2.jpg', label: '卖点图 2 · 360° 气压循环与传感技术' },
+        { src: './assets/cases/qn-070a/listing-3.jpg', label: '卖点图 3 · 9 档力度与 3 种模式详解' },
+        { src: './assets/cases/qn-070a/listing-4.jpg', label: '卖点图 4 · LCD 控制器与智能定时交互' },
+        { src: './assets/cases/qn-070a/listing-5.jpg', label: '卖点图 5 · 专业健身与耐力跑恢复场景' },
+        { src: './assets/cases/qn-070a/listing-6.jpg', label: '卖点图 6 · 细节材质与人体工学尺码' },
+        { src: './assets/cases/qn-070a/listing-7.jpg', label: '卖点图 7 · 便携收纳与完整配件清单' }
+      ],
+      aplusModules: [
+        { id: 'mod-1', label: '模块 1 · 运动员恢复系统首屏', desktop: ['./assets/cases/qn-070a/pc-1.jpg'], mobile: ['./assets/cases/qn-070a/mb-1.jpg'] },
+        { id: 'mod-2', label: '模块 2 · 核心气压技术亮点', desktop: ['./assets/cases/qn-070a/pc-2.jpg'], mobile: ['./assets/cases/qn-070a/mb-2.jpg'] },
+        {
+          id: 'mod-3',
+          label: '模块 3 · 模式与档位轮播',
+          desktop: ['./assets/cases/qn-070a/pc-3-1.jpg', './assets/cases/qn-070a/pc-3-2.jpg', './assets/cases/qn-070a/pc-3-3.jpg'],
+          mobile: ['./assets/cases/qn-070a/mb-3-1.jpg', './assets/cases/qn-070a/mb-3-2.jpg', './assets/cases/qn-070a/mb-3-3.jpg']
+        },
+        { id: 'mod-4', label: '模块 4 · 细节与操控解析', desktop: ['./assets/cases/qn-070a/pc-4.jpg'], mobile: ['./assets/cases/qn-070a/mb-4.jpg'] },
+        {
+          id: 'mod-5',
+          label: '模块 5 · 多场景恢复轮播',
+          desktop: ['./assets/cases/qn-070a/pc-5-1.jpg', './assets/cases/qn-070a/pc-5-2.jpg', './assets/cases/qn-070a/pc-5-3.jpg'],
+          mobile: ['./assets/cases/qn-070a/mb-5-1.jpg', './assets/cases/qn-070a/mb-5-2.jpg', './assets/cases/qn-070a/mb-5-3.jpg']
+        },
+        { id: 'mod-6', label: '模块 6 · 品牌对比与规格参数', desktop: ['./assets/cases/qn-070a/pc-6.jpg'], mobile: ['./assets/cases/qn-070a/mb-6.jpg'] }
+      ]
+    },
+    'qn-017a': {
+      id: 'qn-017a',
+      model: 'QN-017A',
+      name: 'QN-017A 小腿按摩器',
+      subtitle: '亚马逊 Listing 主副图 + 电脑端/手机端高级 A+ 全套视觉',
+      brand: 'QUINEAR',
+      url: 'amazon.com/dp/QN-017A-4-in-1-Calf-Massager',
+      searchHint: 'Search QUINEAR Calf Massager with Heat',
+      amzTitle: 'QUINEAR QN-017A 4-in-1 Calf Massager with Heat — Air Compression Wrap for Calf, Thigh, Arm & Foot Relaxation',
+      rating: '4.7',
+      reviews: '3,120 ratings',
+      chips: ['4-in-1 Multi-Zone', 'Soothing Heat', 'Air Compression', 'Adjustable Wrap'],
+      bullets: [
+        '4-in-1 多部位一机多用设计（小腿 / 大腿 / 手臂 / 足部），魔术贴自由调节围度，全家共享。',
+        '暖感热敷 + 律动气压揉捏双重舒缓，通过热感红光视觉特效直观传达深度温热渗透体验。',
+        '全套采用暖琥珀居家光影色调，营造阅读、追剧、办公后的松弛治愈感，兼顾温度与转化率。',
+        '完整涵盖 1 张高精白底主图 + 8 张 4:5 竖版卖点页 + 6 屏 PC/手机端高级 A+（含 2 组交互轮播）。'
+      ],
+      mobileNote: 'QN-017A 手机端专版完整重排全部 6 屏 4:3 内容，重点突出“4-in-1 多部位穿戴示意”与热敷红光细节，配合模块 3、4 两组交互轮播，手机屏上信息清晰聚焦。',
+      listing: [
+        { src: './assets/cases/qn-017a/listing-main.jpg', label: '主图 · 4-in-1 小腿热敷按摩器白底主图' },
+        { src: './assets/cases/qn-017a/listing-1.jpg', label: '卖点图 1 · 4-in-1 小腿热敷主视觉场景' },
+        { src: './assets/cases/qn-017a/listing-2.jpg', label: '卖点图 2 · 气囊分布与热敷渗透结构' },
+        { src: './assets/cases/qn-017a/listing-3.jpg', label: '卖点图 3 · 多模式与热敷档位调控' },
+        { src: './assets/cases/qn-017a/listing-4.jpg', label: '卖点图 4 · 手臂 / 大腿 / 小腿 / 足部穿戴演示' },
+        { src: './assets/cases/qn-017a/listing-5.jpg', label: '卖点图 5 · 居家舒适使用氛围' },
+        { src: './assets/cases/qn-017a/listing-6.jpg', label: '卖点图 6 · 亲肤透气面料与魔术贴细节' },
+        { src: './assets/cases/qn-017a/listing-7.jpg', label: '卖点图 7 · 围度适配与尺码指南' },
+        { src: './assets/cases/qn-017a/listing-8.jpg', label: '卖点图 8 · 贴心送礼与包装清单' }
+      ],
+      aplusModules: [
+        { id: 'mod-1', label: '模块 1 · 4-in-1 热敷小腿首屏', desktop: ['./assets/cases/qn-017a/pc-1.jpg'], mobile: ['./assets/cases/qn-017a/mb-1.jpg'] },
+        { id: 'mod-2', label: '模块 2 · 热敷与气压核心亮点', desktop: ['./assets/cases/qn-017a/pc-2.jpg'], mobile: ['./assets/cases/qn-017a/mb-2.jpg'] },
+        {
+          id: 'mod-3',
+          label: '模块 3 · 多部位体验轮播',
+          desktop: ['./assets/cases/qn-017a/pc-3-1.jpg', './assets/cases/qn-017a/pc-3-2.jpg', './assets/cases/qn-017a/pc-3-3.jpg'],
+          mobile: ['./assets/cases/qn-017a/mb-3-1.jpg', './assets/cases/qn-017a/mb-3-2.jpg', './assets/cases/qn-017a/mb-3-3.jpg']
+        },
+        {
+          id: 'mod-4',
+          label: '模块 4 · 操控与场景轮播',
+          desktop: ['./assets/cases/qn-017a/pc-4-1.jpg', './assets/cases/qn-017a/pc-4-2.jpg'],
+          mobile: ['./assets/cases/qn-017a/mb-4-1.jpg', './assets/cases/qn-017a/mb-4-2.jpg']
+        },
+        { id: 'mod-5', label: '模块 5 · 细节工艺与适配尺寸', desktop: ['./assets/cases/qn-017a/pc-5.jpg'], mobile: ['./assets/cases/qn-017a/mb-5.jpg'] },
+        { id: 'mod-6', label: '模块 6 · 送礼场景与配件总览', desktop: ['./assets/cases/qn-017a/pc-6.jpg'], mobile: ['./assets/cases/qn-017a/mb-6.jpg'] }
+      ]
+    },
+    'qn-150k': {
+      id: 'qn-150k',
+      model: 'QN-150K',
+      name: 'QN-150K 膝盖按摩器（双腿款）',
+      subtitle: '亚马逊 Listing 主副图 + 电脑端/手机端高级 A+ 全套视觉',
+      brand: 'QUINEAR',
+      url: 'amazon.com/dp/QN-150K-Cordless-Knee-Massager',
+      searchHint: 'Search QUINEAR Cordless Knee Massager',
+      amzTitle: 'QUINEAR QN-150K Cordless Knee Massager with Heat (Pair) — Air Compression, 3 Modes, 3 Heat Levels & 3000mAh Battery',
+      rating: '4.8',
+      reviews: '1,645 ratings',
+      chips: ['Dual-Knee Pair', '3 Heat Levels', '3000mAh Cordless', '0.49 lb Portable'],
+      bullets: [
+        '双腿无线护膝套装设计，0.49 lb 超轻机身内置 3000mAh 锂电，约 120 分钟满电随时随地无线热敷。',
+        '蜂窝热敷透视视觉 + 3 档按摩模式 × 3 档强度（绿/蓝/红三色光效）× 3 档恒温热敷，卖点一目了然。',
+        '大尺寸人体工学魔术贴（上围最高 26 in / 下围 20.5 in），FSA / HSA 资质徽章强化医疗级信任。',
+        '完整交付 2 版双膝主图 + 6 张卖点方图 + 7 屏 PC/手机端高级 A+（含模块 7 四屏场景交互轮播）。'
+      ],
+      mobileNote: '针对无线膝盖按摩器户外与居家双场景特性，QN-150K 手机端 4:3 专版保留全部 7 屏完整故事线，并在第 7 屏搭建四图交互轮播模块，提升移动端停留时长。',
+      listing: [
+        { src: './assets/cases/qn-150k/listing-main-1.jpg', label: '主图 1 · 双膝热敷透视 + 彩盒主图' },
+        { src: './assets/cases/qn-150k/listing-main-2.jpg', label: '主图 2 · 双膝蜂窝热敷透视特写主图' },
+        { src: './assets/cases/qn-150k/listing-1.jpg', label: '卖点图 1 · 围度尺码与人体工学适配' },
+        { src: './assets/cases/qn-150k/listing-2.jpg', label: '卖点图 2 · 3 种按摩模式热敷视觉演示' },
+        { src: './assets/cases/qn-150k/listing-3.jpg', label: '卖点图 3 · 3000mAh 无线轻量化与便携收纳' },
+        { src: './assets/cases/qn-150k/listing-4.jpg', label: '卖点图 4 · 3 档力度三色灯效触控面板' },
+        { src: './assets/cases/qn-150k/listing-5.jpg', label: '卖点图 5 · 气压包裹与热敷深度舒缓' },
+        { src: './assets/cases/qn-150k/listing-6.jpg', label: '卖点图 6 · 多人群送礼与全套清单' }
+      ],
+      aplusModules: [
+        { id: 'mod-1', label: '模块 1 · 无线热敷护膝首屏', desktop: ['./assets/cases/qn-150k/pc-1.jpg'], mobile: ['./assets/cases/qn-150k/mb-1.jpg'] },
+        { id: 'mod-2', label: '模块 2 · 核心热敷与气压结构', desktop: ['./assets/cases/qn-150k/pc-2.jpg'], mobile: ['./assets/cases/qn-150k/mb-2.jpg'] },
+        { id: 'mod-3', label: '模块 3 · 3 档模式与温控详解', desktop: ['./assets/cases/qn-150k/pc-3.jpg'], mobile: ['./assets/cases/qn-150k/mb-3.jpg'] },
+        { id: 'mod-4', label: '模块 4 · 无线续航与轻便穿戴', desktop: ['./assets/cases/qn-150k/pc-4.jpg'], mobile: ['./assets/cases/qn-150k/mb-4.jpg'] },
+        { id: 'mod-5', label: '模块 5 · 人性化操控与材质细节', desktop: ['./assets/cases/qn-150k/pc-5.jpg'], mobile: ['./assets/cases/qn-150k/mb-5.jpg'] },
+        { id: 'mod-6', label: '模块 6 · 双膝适配与贴合设计', desktop: ['./assets/cases/qn-150k/pc-6.jpg'], mobile: ['./assets/cases/qn-150k/mb-6.jpg'] },
+        {
+          id: 'mod-7',
+          label: '模块 7 · 多场景四屏轮播',
+          desktop: ['./assets/cases/qn-150k/pc-7-1.jpg', './assets/cases/qn-150k/pc-7-2.jpg', './assets/cases/qn-150k/pc-7-3.jpg', './assets/cases/qn-150k/pc-7-4.jpg'],
+          mobile: ['./assets/cases/qn-150k/mb-7-1.jpg', './assets/cases/qn-150k/mb-7-2.jpg', './assets/cases/qn-150k/mb-7-3.jpg', './assets/cases/qn-150k/mb-7-4.jpg']
+        }
+      ]
+    }
+  };
+
+  var currentCase = null;
+  var currentView = 'desktop';
+  var pcListingIdx = 0;
+  var mbListingIdx = 0;
+  var isOpen = false;
+  var closeTimer = 0;
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function openZoom(src, tag, title) {
+    if (typeof window.__openPortfolioLightbox !== 'function') return;
+    var proxy = document.createElement('div');
+    proxy.setAttribute('data-src', src);
+    proxy.setAttribute('data-tag', tag || '');
+    proxy.setAttribute('data-title', title || '');
+    window.__openPortfolioLightbox(proxy);
+  }
+
+  function setDevice(view) {
+    currentView = view === 'mobile' || view === 'overview' ? view : 'desktop';
+    modal.setAttribute('data-view', currentView);
+    deviceBtns.forEach(function (btn) {
+      var active = btn.getAttribute('data-device') === currentView;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  function updatePcListing(idx) {
+    if (!currentCase) return;
+    var list = currentCase.listing;
+    pcListingIdx = ((idx % list.length) + list.length) % list.length;
+    var item = list[pcListingIdx];
+    pcMainImg.src = withCaseVer(item.src);
+    pcMainImg.alt = currentCase.name + ' - ' + item.label;
+    pcImgLabel.textContent = item.label;
+    pcCounter.textContent = pad2(pcListingIdx + 1) + ' / ' + pad2(list.length);
+
+    var thumbs = pcThumbsEl.querySelectorAll('.amz-pc-thumb');
+    thumbs.forEach(function (t, i) {
+      t.classList.toggle('is-active', i === pcListingIdx);
+      t.setAttribute('aria-selected', i === pcListingIdx ? 'true' : 'false');
+    });
+  }
+
+  function updateMbListing(idx) {
+    if (!currentCase) return;
+    var list = currentCase.listing;
+    mbListingIdx = ((idx % list.length) + list.length) % list.length;
+    mbTrackEl.style.transform = 'translate3d(' + (-mbListingIdx * 100) + '%, 0, 0)';
+    mbCounterEl.textContent = (mbListingIdx + 1) + ' / ' + list.length;
+    var dots = mbDotsEl.querySelectorAll('.amz-mb-dot');
+    dots.forEach(function (d, i) {
+      d.classList.toggle('is-active', i === mbListingIdx);
+    });
+  }
+
+  function withCaseVer(src) {
+    return src && src.indexOf('?') === -1 ? src + '?v=hq94' : src;
+  }
+
+  function buildAplusModule(mod, slides, prefix, caseName) {
+    var wrap = document.createElement('div');
+    wrap.className = 'amz-aplus-mod';
+    wrap.setAttribute('data-mod-id', prefix + '-' + mod.id);
+
+    if (slides.length === 1) {
+      var vSrc = withCaseVer(slides[0]);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'amz-aplus-single';
+      btn.setAttribute('aria-label', mod.label + ' — 点击查看大图');
+      var img = document.createElement('img');
+      img.src = vSrc;
+      img.alt = caseName + ' ' + mod.label;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      btn.appendChild(img);
+      btn.addEventListener('click', function () {
+        openZoom(vSrc, caseName, mod.label);
+      });
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
+    // 多图交互轮播模块（还原亚马逊高级 A+ 轮播卡片）
+    var carousel = document.createElement('div');
+    carousel.className = 'amz-carousel';
+    var track = document.createElement('div');
+    track.className = 'amz-carousel__track';
+
+    var slideIdx = 0;
+    var dragStartX = 0;
+    var dragging = false;
+    var suppressZoom = false;
+
+    slides.forEach(function (src, sIdx) {
+      var vSlideSrc = withCaseVer(src);
+      var sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.className = 'amz-carousel__slide';
+      sBtn.setAttribute('aria-label', mod.label + ' (' + (sIdx + 1) + '/' + slides.length + ') — 点击查看大图');
+      var sImg = document.createElement('img');
+      sImg.src = vSlideSrc;
+      sImg.alt = caseName + ' ' + mod.label + ' 第 ' + (sIdx + 1) + ' 屏';
+      sImg.loading = 'lazy';
+      sImg.decoding = 'async';
+      sImg.draggable = false;
+      sBtn.appendChild(sImg);
+      sBtn.addEventListener('click', function () {
+        if (suppressZoom) return;
+        openZoom(vSlideSrc, caseName, mod.label + ' (' + (sIdx + 1) + '/' + slides.length + ')');
+      });
+      track.appendChild(sBtn);
+    });
+
+    var prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'amz-carousel__arrow amz-carousel__arrow--prev';
+    prev.setAttribute('aria-label', '上一屏');
+    prev.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5L7 10L12.5 15.5"/></svg>';
+
+    var next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'amz-carousel__arrow amz-carousel__arrow--next';
+    next.setAttribute('aria-label', '下一屏');
+    next.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4.5L13 10L7.5 15.5"/></svg>';
+
+    var hud = document.createElement('div');
+    hud.className = 'amz-carousel__hud';
+    var tag = document.createElement('span');
+    tag.className = 'amz-carousel__tag';
+    var dotsWrap = document.createElement('div');
+    dotsWrap.className = 'amz-carousel__dots';
+
+    var dots = [];
+    for (var di = 0; di < slides.length; di++) {
+      (function (dIdx) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'amz-carousel__dot' + (dIdx === 0 ? ' is-active' : '');
+        dot.setAttribute('aria-label', '切换到第 ' + (dIdx + 1) + ' 屏');
+        dot.addEventListener('click', function () {
+          setSlide(dIdx);
+        });
+        dotsWrap.appendChild(dot);
+        dots.push(dot);
+      })(di);
+    }
+
+    hud.appendChild(tag);
+    hud.appendChild(dotsWrap);
+
+    function setSlide(nextIdx) {
+      slideIdx = ((nextIdx % slides.length) + slides.length) % slides.length;
+      track.style.transform = 'translate3d(' + (-slideIdx * 100) + '%, 0, 0)';
+      tag.textContent = mod.label + ' · ' + (slideIdx + 1) + '/' + slides.length;
+      dots.forEach(function (d, i) {
+        d.classList.toggle('is-active', i === slideIdx);
+      });
+    }
+
+    prev.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setSlide(slideIdx - 1);
+    });
+    next.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setSlide(slideIdx + 1);
+    });
+
+    carousel.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button.amz-carousel__arrow, button.amz-carousel__dot')) return;
+      dragging = true;
+      dragStartX = e.clientX;
+      suppressZoom = false;
+    });
+    carousel.addEventListener('pointerup', function (e) {
+      if (!dragging) return;
+      dragging = false;
+      var dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 36) {
+        suppressZoom = true;
+        setSlide(slideIdx + (dx < 0 ? 1 : -1));
+        setTimeout(function () { suppressZoom = false; }, 120);
+      }
+    });
+    carousel.addEventListener('pointercancel', function () {
+      dragging = false;
+    });
+
+    carousel.appendChild(track);
+    carousel.appendChild(prev);
+    carousel.appendChild(next);
+    carousel.appendChild(hud);
+    wrap.appendChild(carousel);
+    setSlide(0);
+    return wrap;
+  }
+
+  function renderCase(data) {
+    currentCase = data;
+    titleEl.textContent = data.name;
+    subtitleEl.textContent = data.subtitle;
+    urlEl.textContent = data.url;
+    mbSearchEl.textContent = data.searchHint;
+
+    var totalPcAplus = data.aplusModules.reduce(function (acc, m) { return acc + m.desktop.length; }, 0);
+    var totalMbAplus = data.aplusModules.reduce(function (acc, m) { return acc + m.mobile.length; }, 0);
+
+    // 1. 渲染电脑端 Listing 缩略图与商品说明
+    pcThumbsEl.innerHTML = '';
+    data.listing.forEach(function (item, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'amz-pc-thumb' + (idx === 0 ? ' is-active' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-label', item.label);
+      var img = document.createElement('img');
+      img.src = withCaseVer(item.src);
+      img.alt = item.label;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      btn.appendChild(img);
+      btn.addEventListener('click', function () { updatePcListing(idx); });
+      btn.addEventListener('mouseenter', function () { updatePcListing(idx); });
+      pcThumbsEl.appendChild(btn);
+    });
+
+    pcInfoEl.innerHTML =
+      '<span class="amz-pc-info__brand">Visit the ' + data.brand + ' Store</span>' +
+      '<h4 class="amz-pc-info__title">' + data.amzTitle + '</h4>' +
+      '<div class="amz-pc-info__rating"><span class="amz-stars">★★★★★</span><span>' + data.rating + '</span><span>(' + data.reviews + ')</span></div>' +
+      '<p class="amz-pc-info__heading">设计卖点梳理 / About this item</p>' +
+      '<ul class="amz-pc-info__bullets">' +
+        data.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') +
+      '</ul>' +
+      '<div class="amz-pc-deliverables">' +
+        '<span class="amz-pc-deliverables__title">Visual Deliverables · 套图交付清单</span>' +
+        '<div class="amz-pc-deliverables__grid">' +
+          '<div class="amz-pc-deliverables__cell"><span class="amz-pc-deliverables__num">' + data.listing.length + 'P</span><span class="amz-pc-deliverables__lbl">Listing 主副图</span></div>' +
+          '<div class="amz-pc-deliverables__cell"><span class="amz-pc-deliverables__num">' + totalPcAplus + 'P</span><span class="amz-pc-deliverables__lbl">PC 高级 A+</span></div>' +
+          '<div class="amz-pc-deliverables__cell"><span class="amz-pc-deliverables__num">' + totalMbAplus + 'P</span><span class="amz-pc-deliverables__lbl">手机端 A+</span></div>' +
+        '</div>' +
+      '</div>';
+
+    updatePcListing(0);
+
+    // 2. 渲染电脑端高级 A+ 宽屏流
+    pcAplusStack.innerHTML = '';
+    data.aplusModules.forEach(function (mod) {
+      pcAplusStack.appendChild(buildAplusModule(mod, mod.desktop, 'pc', data.name + ' · PC A+'));
+    });
+
+    // 3. 渲染手机端 Listing 滑动图集与商品信息
+    mbTrackEl.innerHTML = '';
+    mbDotsEl.innerHTML = '';
+    data.listing.forEach(function (item, idx) {
+      var slide = document.createElement('button');
+      slide.type = 'button';
+      slide.className = 'amz-mb-gallery__slide';
+      slide.setAttribute('aria-label', item.label + ' — 点击查看大图');
+      var img = document.createElement('img');
+      img.src = withCaseVer(item.src);
+      img.alt = data.name + ' - ' + item.label;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.draggable = false;
+      slide.appendChild(img);
+      slide.addEventListener('click', function () {
+        if (mbSwipeMoved) return;
+        openZoom(withCaseVer(item.src), data.name, item.label);
+      });
+      mbTrackEl.appendChild(slide);
+
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'amz-mb-dot' + (idx === 0 ? ' is-active' : '');
+      dot.setAttribute('aria-label', '切换到第 ' + (idx + 1) + ' 张');
+      dot.addEventListener('click', function () { updateMbListing(idx); });
+      mbDotsEl.appendChild(dot);
+    });
+
+    mbProductEl.innerHTML =
+      '<span class="amz-mb-product__brand">' + data.brand + ' Official Store</span>' +
+      '<h5 class="amz-mb-product__title">' + data.amzTitle + '</h5>' +
+      '<div class="amz-mb-product__rating"><span class="amz-stars">★★★★★</span><span>' + data.rating + ' · ' + data.reviews + '</span></div>' +
+      '<div class="amz-mb-product__chips">' +
+        data.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') +
+      '</div>';
+
+    updateMbListing(0);
+
+    // 4. 渲染手机端 A+ 4:3 专版模块流
+    mbAplusStack.innerHTML = '';
+    data.aplusModules.forEach(function (mod) {
+      mbAplusStack.appendChild(buildAplusModule(mod, mod.mobile, 'mb', data.name + ' · 手机端 A+'));
+    });
+
+    // 5. 渲染手机端右侧配套说明与快捷定位按钮
+    mbAsideEl.innerHTML =
+      '<span class="case-aside__eyebrow"><span class="catalog-modal__dot"></span>MOBILE A+ SIMULATOR</span>' +
+      '<h4 class="case-aside__title">' + data.name + ' · 手机端实机预览</h4>' +
+      '<p class="case-aside__desc">' + data.mobileNote + '</p>' +
+      '<div class="case-aside__stats">' +
+        '<div class="case-aside__stat"><strong>' + data.listing.length + ' 张</strong><span>主副图可滑动浏览</span></div>' +
+        '<div class="case-aside__stat"><strong>' + data.aplusModules.length + ' 屏 / ' + totalMbAplus + ' 张</strong><span>4:3 移动端专版 A+</span></div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="case-aside__nav-label">手机屏内快速定位</div>' +
+        '<div class="case-aside__nav">' +
+          '<button class="case-aside__jump" type="button" data-mb-target="caseMbListing">Listing 主副图</button>' +
+          '<button class="case-aside__jump" type="button" data-mb-target="caseMbAplus">手机端 A+ 顶部</button>' +
+          data.aplusModules
+            .filter(function (m) { return m.mobile.length > 1; })
+            .map(function (m) {
+              return '<button class="case-aside__jump" type="button" data-mb-mod="mb-' + m.id + '">' + m.label + '</button>';
+            })
+            .join('') +
+        '</div>' +
+      '</div>' +
+      '<p class="case-aside__tip">提示：在左侧手机画面内直接上下滚动，支持滑动轮播图与点击查看大图。</p>';
+
+    mbAsideEl.querySelectorAll('.case-aside__jump').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var targetId = btn.getAttribute('data-mb-target');
+        var modAttr = btn.getAttribute('data-mb-mod');
+        var targetEl = targetId
+          ? document.getElementById(targetId)
+          : mbAplusStack.querySelector('[data-mod-id="' + modAttr + '"]');
+        if (targetEl && phoneScreen) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // 6. 渲染整体预览图展板（主副图 + 全部 PC A+ 展开 + 全部手机端 A+ 展开，一屏总览全套视觉）
+    if (overviewBoard) {
+      var totalAll = data.listing.length + totalPcAplus + totalMbAplus;
+      overviewBoard.innerHTML = '';
+
+      var heroEl = document.createElement('div');
+      heroEl.className = 'ov-hero';
+      heroEl.innerHTML =
+        '<div>' +
+          '<span class="ov-hero__eyebrow"><span class="catalog-modal__dot"></span>OVERVIEW BOARD · 全套视觉总览</span>' +
+          '<h4 class="ov-hero__title">' + data.brand + ' · ' + data.name + '</h4>' +
+        '</div>' +
+        '<div class="ov-hero__pills">' +
+          '<span class="ov-pill"><strong>' + data.listing.length + 'P</strong>Listing 主副图</span>' +
+          '<span class="ov-pill"><strong>' + totalPcAplus + 'P</strong>PC 高级 A+</span>' +
+          '<span class="ov-pill"><strong>' + totalMbAplus + 'P</strong>手机端 A+</span>' +
+          '<span class="ov-pill"><strong>' + totalAll + ' 张</strong>点击任意单图放大</span>' +
+        '</div>';
+      overviewBoard.appendChild(heroEl);
+
+      function makeOvSection(id, num, heading, metaText, gridClass) {
+        var sec = document.createElement('section');
+        sec.className = 'ov-section';
+        if (id) sec.id = id;
+        sec.innerHTML =
+          '<div class="ov-section__head">' +
+            '<h5 class="ov-section__title"><span class="ov-section__num">' + num + '</span><span>' + heading + '</span></h5>' +
+            '<span class="ov-section__meta">' + metaText + '</span>' +
+          '</div>';
+        var grid = document.createElement('div');
+        grid.className = gridClass;
+        sec.appendChild(grid);
+        overviewBoard.appendChild(sec);
+        return grid;
+      }
+
+      function makeOvTile(typeClass, src, badge, caption, zoomTag) {
+        var vSrc = withCaseVer(src);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ov-tile ' + typeClass;
+        btn.setAttribute('aria-label', caption + ' — 点击查看大图');
+        btn.innerHTML =
+          '<div class="ov-tile__media">' +
+            '<img src="' + vSrc + '" alt="' + caption + '" loading="lazy" decoding="async">' +
+          '</div>' +
+          '<div class="ov-tile__cap">' +
+            '<span class="ov-tile__num">' + badge + '</span>' +
+            '<span class="ov-tile__text">' + caption + '</span>' +
+          '</div>';
+        btn.addEventListener('click', function () {
+          openZoom(vSrc, zoomTag, caption);
+        });
+        return btn;
+      }
+
+      // 01 Listing 主副图平铺
+      var ovListingGrid = makeOvSection(
+        'caseOvListing',
+        '01',
+        'Listing 主副图全览',
+        '共 ' + data.listing.length + ' 张 · 白底主图 + 卖点信息图',
+        'ov-grid--listing'
+      );
+      data.listing.forEach(function (item, idx) {
+        ovListingGrid.appendChild(
+          makeOvTile('ov-tile--listing', item.src, pad2(idx + 1), item.label, data.name + ' · Listing')
+        );
+      });
+
+      // 02 电脑端高级 A+ 全部平铺（含所有轮播分页）
+      var ovPcGrid = makeOvSection(
+        'caseOvPcAplus',
+        '02',
+        '电脑端高级 A+ 全部展开',
+        data.aplusModules.length + ' 个模块 / 共 ' + totalPcAplus + ' 屏（1464×600）',
+        'ov-grid--pc'
+      );
+      data.aplusModules.forEach(function (mod, mIdx) {
+        mod.desktop.forEach(function (src, sIdx) {
+          var badge = mod.desktop.length > 1 ? 'PC ' + (mIdx + 1) + '.' + (sIdx + 1) : 'PC ' + (mIdx + 1);
+          var cap = mod.desktop.length > 1 ? mod.label + ' (' + (sIdx + 1) + '/' + mod.desktop.length + ')' : mod.label;
+          ovPcGrid.appendChild(makeOvTile('ov-tile--pc', src, badge, cap, data.name + ' · PC A+'));
+        });
+      });
+
+      // 03 手机端 4:3 A+ 全部平铺（含所有轮播分页）
+      var ovMbGrid = makeOvSection(
+        'caseOvMbAplus',
+        '03',
+        '手机端 4:3 专版 A+ 全部展开',
+        data.aplusModules.length + ' 个模块 / 共 ' + totalMbAplus + ' 屏（1200×900）',
+        'ov-grid--mb'
+      );
+      data.aplusModules.forEach(function (mod, mIdx) {
+        mod.mobile.forEach(function (src, sIdx) {
+          var badge = mod.mobile.length > 1 ? 'MB ' + (mIdx + 1) + '.' + (sIdx + 1) : 'MB ' + (mIdx + 1);
+          var cap = mod.mobile.length > 1 ? mod.label + ' (' + (sIdx + 1) + '/' + mod.mobile.length + ')' : mod.label;
+          ovMbGrid.appendChild(makeOvTile('ov-tile--mb', src, badge, cap, data.name + ' · 手机端 A+'));
+        });
+      });
+    }
+
+    if (desktopView) desktopView.scrollTop = 0;
+    if (phoneScreen) phoneScreen.scrollTop = 0;
+    if (overviewView) overviewView.scrollTop = 0;
+  }
+
+  // 手机端主副图触摸/鼠标左右拖拽切换
+  var mbSwipeStartX = 0;
+  var mbSwiping = false;
+  var mbSwipeMoved = false;
+  if (mbGalleryEl) {
+    mbGalleryEl.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button.amz-mb-arrow')) return;
+      mbSwiping = true;
+      mbSwipeMoved = false;
+      mbSwipeStartX = e.clientX;
+    });
+    mbGalleryEl.addEventListener('pointerup', function (e) {
+      if (!mbSwiping) return;
+      mbSwiping = false;
+      var dx = e.clientX - mbSwipeStartX;
+      if (Math.abs(dx) > 32) {
+        mbSwipeMoved = true;
+        updateMbListing(mbListingIdx + (dx < 0 ? 1 : -1));
+        setTimeout(function () { mbSwipeMoved = false; }, 120);
+      }
+    });
+    mbGalleryEl.addEventListener('pointercancel', function () { mbSwiping = false; });
+  }
+
+  if (pcPrevBtn) pcPrevBtn.addEventListener('click', function () { updatePcListing(pcListingIdx - 1); });
+  if (pcNextBtn) pcNextBtn.addEventListener('click', function () { updatePcListing(pcListingIdx + 1); });
+  if (pcZoomBtn) {
+    pcZoomBtn.addEventListener('click', function () {
+      if (!currentCase) return;
+      var item = currentCase.listing[pcListingIdx];
+      openZoom(withCaseVer(item.src), currentCase.name, item.label);
+    });
+  }
+  if (mbPrevBtn) mbPrevBtn.addEventListener('click', function () { updateMbListing(mbListingIdx - 1); });
+  if (mbNextBtn) mbNextBtn.addEventListener('click', function () { updateMbListing(mbListingIdx + 1); });
+
+  deviceBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setDevice(btn.getAttribute('data-device'));
+    });
+  });
+
+  jumpBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-jump');
+      jumpBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      if (currentView === 'desktop') {
+        var el = document.getElementById(target === 'aplus' ? 'casePcAplus' : 'casePcListing');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (currentView === 'mobile') {
+        var mEl = document.getElementById(target === 'aplus' ? 'caseMbAplus' : 'caseMbListing');
+        if (mEl) mEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        var oEl = document.getElementById(target === 'aplus' ? 'caseOvPcAplus' : 'caseOvListing');
+        if (oEl) oEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  function openCase(caseId) {
+    var data = AMAZON_CASES[caseId];
+    if (!data) return false;
+    clearTimeout(closeTimer);
+    renderCase(data);
+    // 移动端真机访问默认直接打开手机端视图，桌面端默认打开电脑端视图
+    setDevice(window.innerWidth <= 680 ? 'mobile' : 'desktop');
+    isOpen = true;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      modal.classList.add('is-open');
+    });
+    return true;
+  }
+
+  function closeCase() {
+    if (!isOpen) return;
+    isOpen = false;
+    modal.classList.remove('is-open');
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function () {
+      if (!isOpen) modal.hidden = true;
+    }, reducedMotion ? 0 : 300);
+    // 如果下层全屏画廊已关闭，恢复页面滚动
+    var catalogModal = document.getElementById('catalogModal');
+    if (!catalogModal || catalogModal.hidden) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  modal.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-case-close]')) {
+      closeCase();
+    }
+  });
+
+  // 键盘 ESC 分层关闭（Lightbox 优先，其次关闭单品预览返回 5 卡扇形画廊）
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen) return;
+    if (lightbox && !lightbox.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeCase();
+    }
+  });
+
+  window.__openAmazonCase = openCase;
 })();

@@ -15,7 +15,7 @@
   <!-- 思源黑体 + 英文展示体 Poppins + 手写签名体 Dancing Script，离线无缝回退本地字体 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Poppins:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Poppins:ital,wght@0,500;0,700;0,800;1,600;1,700&display=swap">
 
   <script>
     /* Set the entrance state before first paint; without JS the page stays visible. */
@@ -23,7 +23,7 @@
       document.documentElement.classList.add('has-entrance');
     }
   </script>
-  <link rel="stylesheet" href="./css/styles.css?v=38">
+  <link rel="stylesheet" href="./css/styles.css?v=49">
 </head>
 <body>
   <!-- ========================================================================
@@ -637,18 +637,19 @@
           </div>
         </article>
 
-        <!-- [可自定义] 右侧方形大卡：角色与潮流 -->
+        <!-- [可自定义] 右侧方形大卡：点击弹出全屏五联扇形作品画廊 -->
         <article
-          class="bento-card border-glow-card bento-card--right"
+          class="bento-card border-glow-card bento-card--right bento-card--catalog-trigger"
+          id="catalogTrigger"
           tabindex="0"
           role="button"
-          data-tag="角色与潮流"
-          data-title="IP 形象 / 3D 插画 / 风格推演"
-          aria-label="预览角色与潮流作品"
+          aria-haspopup="dialog"
+          aria-controls="catalogModal"
+          aria-label="打开亚马逊全套产品视觉全屏作品画廊"
         >
           <span class="edge-light" aria-hidden="true"></span>
           <div class="border-glow-inner bento-card__inner">
-            <img class="bento-card__img" src="./assets/works/work-4-skincare.jpg" alt="角色与潮流 — IP 形象与 3D 风格视觉" loading="lazy" decoding="async">
+            <img class="bento-card__img" src="./assets/works/work-4-skincare.jpg" alt="亚马逊全套产品视觉 — 手部按摩器、膝盖按摩器、腿部按摩器与牙刷视觉全案" loading="lazy" decoding="async">
             <span class="bento-card__corner" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4.5 11.5L11.5 4.5"/>
@@ -656,8 +657,8 @@
               </svg>
             </span>
             <div class="bento-card__overlay">
-              <h3 class="bento-card__title">角色与潮流</h3>
-              <p class="bento-card__sub">IP 形象 / 3D 插画 / 风格推演</p>
+              <h3 class="bento-card__title">亚马逊全套产品视觉</h3>
+              <p class="bento-card__sub">手部按摩器 / 全腿部按摩器 / 半腿部按摩器 / 小腿按摩器 / 膝盖按摩器</p>
             </div>
           </div>
         </article>
@@ -946,6 +947,354 @@
     </div>
   </section>
 
+  <!-- 点击第三屏右侧卡片后弹出的全屏五联 3:4 扇形画廊页面 -->
+  <div
+    class="catalog-modal"
+    id="catalogModal"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="catalogModalTitle"
+  >
+    <div class="catalog-modal__backdrop" data-catalog-close></div>
+
+    <div class="catalog-modal__panel">
+      <!-- 顶部极简导航条 -->
+      <header class="catalog-modal__bar">
+        <div class="catalog-modal__crumb">
+          <span class="catalog-modal__dot" aria-hidden="true"></span>
+          <span>SELECTED WORKS</span>
+          <span class="catalog-modal__sep" aria-hidden="true">/</span>
+          <span class="catalog-modal__count" id="catalogModalCount">01 / 05</span>
+        </div>
+
+        <button class="catalog-modal__close" id="catalogModalClose" type="button" aria-label="关闭全屏画廊" data-catalog-close>
+          <span class="catalog-modal__close-label">ESC</span>
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5L13.5 13.5"/>
+            <path d="M13.5 4.5L4.5 13.5"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- 全屏居中五联 3:4 拱形扇面滑块舞台 -->
+      <div class="catalog-modal__stage">
+        <button class="catalog-modal__nav catalog-modal__nav--prev" id="catalogPrev" type="button" aria-label="上一张作品">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 4.5L7 10L12.5 15.5"/>
+          </svg>
+        </button>
+
+        <div class="catalog-fan" id="catalogFan" tabindex="0" aria-label="左右拖拽可连续翻动多套作品，点击左右卡片切换居中，点击中央卡片打开电脑端与手机端完整预览">
+          <button
+            class="catalog-fan__item"
+            type="button"
+            data-case="ft-095h"
+            data-ready="true"
+            data-src="./assets/cases/ft-095h/cover.jpg?v=hq94"
+            data-tag="FT-095H 手部按摩器"
+            data-title="手部按摩器 · 亚马逊 Listing + 电脑端/手机端高级 A+"
+            aria-label="FT-095H 手部按摩器 — 点击查看电脑端与手机端完整套图预览"
+          >
+            <span class="catalog-fan__card">
+              <img src="./assets/cases/ft-095h/cover.jpg?v=hq94" alt="FT-095H 手部按摩器亚马逊全套产品视觉封面" draggable="false" decoding="async">
+              <span class="catalog-fan__badge catalog-fan__badge--ready">
+                <span class="catalog-fan__badge-dot" aria-hidden="true"></span>
+                <span>点击进入 PC / 手机端完整预览</span>
+              </span>
+            </span>
+          </button>
+
+          <button
+            class="catalog-fan__item"
+            type="button"
+            data-case="ft-082a"
+            data-ready="true"
+            data-src="./assets/cases/ft-082a/cover.jpg?v=hq94"
+            data-tag="FT-082A 全腿部按摩器"
+            data-title="全腿部按摩器 · 亚马逊 Listing + 电脑端/手机端高级 A+"
+            aria-label="FT-082A 全腿部按摩器 — 点击查看电脑端与手机端完整套图预览"
+          >
+            <span class="catalog-fan__card">
+              <img src="./assets/cases/ft-082a/cover.jpg?v=hq94" alt="FT-082A 全腿部按摩器亚马逊全套产品视觉封面" draggable="false" decoding="async">
+              <span class="catalog-fan__badge catalog-fan__badge--ready">
+                <span class="catalog-fan__badge-dot" aria-hidden="true"></span>
+                <span>FT-082A 全腿部 · 进入 PC / 手机端预览</span>
+              </span>
+            </span>
+          </button>
+
+          <button
+            class="catalog-fan__item"
+            type="button"
+            data-case="qn-070a"
+            data-ready="true"
+            data-src="./assets/cases/qn-070a/cover.jpg?v=hq94"
+            data-tag="QN-070A 半腿部按摩器"
+            data-title="半腿部按摩器 · 亚马逊 Listing + 电脑端/手机端高级 A+"
+            aria-label="QN-070A 半腿部按摩器 — 点击查看电脑端与手机端完整套图预览"
+          >
+            <span class="catalog-fan__card">
+              <img src="./assets/cases/qn-070a/cover.jpg?v=hq94" alt="QN-070A 半腿部按摩器亚马逊全套产品视觉封面" draggable="false" decoding="async">
+              <span class="catalog-fan__badge catalog-fan__badge--ready">
+                <span class="catalog-fan__badge-dot" aria-hidden="true"></span>
+                <span>QN-070A 半腿部 · 进入 PC / 手机端预览</span>
+              </span>
+            </span>
+          </button>
+
+          <button
+            class="catalog-fan__item"
+            type="button"
+            data-case="qn-017a"
+            data-ready="true"
+            data-src="./assets/cases/qn-017a/cover.jpg?v=hq94"
+            data-tag="QN-017A 小腿按摩器"
+            data-title="小腿按摩器 · 亚马逊 Listing + 电脑端/手机端高级 A+"
+            aria-label="QN-017A 小腿按摩器 — 点击查看电脑端与手机端完整套图预览"
+          >
+            <span class="catalog-fan__card">
+              <img src="./assets/cases/qn-017a/cover.jpg?v=hq94" alt="QN-017A 小腿按摩器亚马逊全套产品视觉封面" draggable="false" decoding="async">
+              <span class="catalog-fan__badge catalog-fan__badge--ready">
+                <span class="catalog-fan__badge-dot" aria-hidden="true"></span>
+                <span>QN-017A 小腿 · 进入 PC / 手机端预览</span>
+              </span>
+            </span>
+          </button>
+
+          <button
+            class="catalog-fan__item"
+            type="button"
+            data-case="qn-150k"
+            data-ready="true"
+            data-src="./assets/cases/qn-150k/cover.jpg?v=hq94"
+            data-tag="QN-150K 膝盖按摩器"
+            data-title="膝盖按摩器（双腿款）· 亚马逊 Listing + 电脑端/手机端高级 A+"
+            aria-label="QN-150K 膝盖按摩器 — 点击查看电脑端与手机端完整套图预览"
+          >
+            <span class="catalog-fan__card">
+              <img src="./assets/cases/qn-150k/cover.jpg?v=hq94" alt="QN-150K 膝盖按摩器亚马逊全套产品视觉封面" draggable="false" decoding="async">
+              <span class="catalog-fan__badge catalog-fan__badge--ready">
+                <span class="catalog-fan__badge-dot" aria-hidden="true"></span>
+                <span>QN-150K 膝盖双腿 · 进入 PC / 手机端预览</span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <button class="catalog-modal__nav catalog-modal__nav--next" id="catalogNext" type="button" aria-label="下一张作品">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 4.5L13 10L7.5 15.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 底部居中主副标题与操作提示 -->
+      <footer class="catalog-modal__footer">
+        <h3 class="catalog-modal__title" id="catalogModalTitle">亚马逊全套产品视觉</h3>
+        <p class="catalog-modal__sub">手部按摩器 / 全腿部按摩器 / 半腿部按摩器 / 小腿按摩器 / 膝盖按摩器</p>
+        <p class="catalog-modal__hint">按住左右拖拽可一次翻阅多张 · 点击居中套图查看 PC / 手机端完整预览</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       亚马逊单品套图全屏交互预览弹层（支持 电脑端预览 / 手机端实机预览 一键切换）
+       ======================================================================== -->
+  <div
+    class="case-modal"
+    id="caseModal"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="caseTitle"
+    data-view="desktop"
+  >
+    <div class="case-modal__backdrop" data-case-close></div>
+
+    <div class="case-modal__shell">
+      <!-- 顶部固定控制栏：返回画廊 + PC/手机端切换器 + 快捷锚点 + ESC关闭 -->
+      <header class="case-modal__bar">
+        <div class="case-modal__left">
+          <button class="case-modal__back" id="caseModalBack" type="button" data-case-close aria-label="返回套图画廊">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4L6 9L11 14"/>
+            </svg>
+            <span>返回画廊</span>
+          </button>
+
+          <div class="case-modal__meta">
+            <h3 class="case-modal__title" id="caseTitle">FT-095H 手部按摩器</h3>
+            <span class="case-modal__subtitle" id="caseSubtitle">亚马逊 Listing 主副图 + 高级 A+ 全套视觉</span>
+          </div>
+        </div>
+
+        <!-- 电脑端 / 手机端 / 整体预览图 三态切换胶囊 -->
+        <div class="case-device-switch" role="tablist" aria-label="切换预览模式">
+          <button class="case-device-btn is-active" type="button" role="tab" aria-selected="true" data-device="desktop">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="3.5" width="15" height="10.5" rx="1.8"/>
+              <path d="M7.2 16.5H12.8"/>
+              <path d="M10 14V16.5"/>
+            </svg>
+            <span>电脑端预览</span>
+          </button>
+          <button class="case-device-btn" type="button" role="tab" aria-selected="false" data-device="mobile">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5.5" y="2.2" width="9" height="15.6" rx="2.1"/>
+              <path d="M9.2 15.1H10.8"/>
+            </svg>
+            <span>手机端预览</span>
+          </button>
+          <button class="case-device-btn" type="button" role="tab" aria-selected="false" data-device="overview">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="5.8" height="5.8" rx="1.2"/>
+              <rect x="11.2" y="3" width="5.8" height="5.8" rx="1.2"/>
+              <rect x="3" y="11.2" width="5.8" height="5.8" rx="1.2"/>
+              <rect x="11.2" y="11.2" width="5.8" height="5.8" rx="1.2"/>
+            </svg>
+            <span>整体预览图</span>
+          </button>
+        </div>
+
+        <div class="case-modal__right">
+          <div class="case-jump-group" aria-label="快速跳转区域">
+            <button class="case-jump-btn is-active" type="button" data-jump="listing">主副图</button>
+            <button class="case-jump-btn" type="button" data-jump="aplus">高级 A+</button>
+          </div>
+
+          <button class="catalog-modal__close case-modal__close" id="caseModalClose" type="button" aria-label="关闭套图预览" data-case-close>
+            <span class="catalog-modal__close-label">ESC</span>
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <path d="M4.5 4.5L13.5 13.5"/>
+              <path d="M13.5 4.5L4.5 13.5"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 主预览区 -->
+      <div class="case-modal__body">
+        <!-- ======================== 1. 电脑端实景预览 ======================== -->
+        <div class="case-desktop" id="caseDesktopView">
+          <div class="amz-browser">
+            <div class="amz-browser__chrome" aria-hidden="true">
+              <div class="amz-browser__dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="amz-browser__url">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="6.2" width="8" height="5.6" rx="1.4"/>
+                  <path d="M4.8 6.2V4.6A2.2 2.2 0 0 1 9.2 4.6V6.2"/>
+                </svg>
+                <span id="caseBrowserUrl">amazon.com/dp/FT-095H-Hand-Massager</span>
+              </div>
+              <span class="amz-browser__badge">PC 端 1464×600 高级 A+ 实景</span>
+            </div>
+
+            <div class="amz-pc-page">
+              <!-- PC 端 Listing 主副图区 -->
+              <section class="amz-pc-listing" id="casePcListing" aria-label="电脑端 Listing 主副图预览">
+                <div class="amz-pc-thumbs" id="casePcThumbs" role="listbox" aria-label="选择主副图"></div>
+
+                <div class="amz-pc-stage">
+                  <button class="amz-stage-nav amz-stage-nav--prev" id="casePcPrev" type="button" aria-label="上一张主副图">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5L7 10L12.5 15.5"/></svg>
+                  </button>
+                  <button class="amz-pc-stage__zoom" id="casePcZoom" type="button" aria-label="点击查看大图">
+                    <img id="casePcMainImg" src="" alt="" decoding="async">
+                  </button>
+                  <button class="amz-stage-nav amz-stage-nav--next" id="casePcNext" type="button" aria-label="下一张主副图">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4.5L13 10L7.5 15.5"/></svg>
+                  </button>
+                  <div class="amz-pc-stage__bar">
+                    <span class="amz-pc-stage__label" id="casePcImgLabel">主图 1</span>
+                    <span class="amz-pc-stage__counter" id="casePcCounter">01 / 09</span>
+                  </div>
+                </div>
+
+                <aside class="amz-pc-info" id="casePcInfo"></aside>
+              </section>
+
+              <!-- PC 端高级 A+ 宽屏模块流 -->
+              <section class="amz-pc-aplus" id="casePcAplus" aria-label="电脑端高级 A+ 页面预览">
+                <div class="amz-section-head">
+                  <div>
+                    <span class="amz-section-head__eyebrow">From the brand</span>
+                    <h4 class="amz-section-head__title">亚马逊高级 A+ 页面（电脑端 1464×600 宽屏实景）</h4>
+                  </div>
+                  <span class="amz-section-head__tip">带箭头模块支持直接左右切换轮播 · 点击任意画面放大</span>
+                </div>
+                <div class="amz-aplus-stack" id="casePcAplusStack"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== 2. 手机端实机预览 ======================== -->
+        <div class="case-mobile" id="caseMobileView">
+          <div class="case-mobile__layout">
+            <!-- 钛金属真机框模拟（内部可独立丝滑滚动） -->
+            <div class="amz-phone" aria-label="手机端亚马逊 App 实机预览">
+              <div class="amz-phone__status" aria-hidden="true">
+                <span class="amz-phone__time">9:41</span>
+                <span class="amz-phone__island"></span>
+                <span class="amz-phone__icons">
+                  <svg viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.4" height="4" rx="0.6"/><rect x="4.8" y="5" width="2.4" height="6" rx="0.6"/><rect x="8.6" y="3" width="2.4" height="8" rx="0.6"/><rect x="12.4" y="1" width="2.4" height="10" rx="0.6"/></svg>
+                  <svg viewBox="0 0 22 12" fill="none"><rect x="1" y="1.5" width="17.5" height="9" rx="2.4" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3.5" width="13.2" height="5" rx="1" fill="currentColor"/><path d="M20 4.3V7.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+
+              <div class="amz-phone__appbar" aria-hidden="true">
+                <div class="amz-phone__search">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14"/></svg>
+                  <span id="caseMbSearchText">Search FIT KING Hand Massager</span>
+                </div>
+              </div>
+
+              <div class="amz-phone__screen" id="casePhoneScreen">
+                <!-- 手机端 Listing 可滑动主副图 -->
+                <section class="amz-mb-listing" id="caseMbListing" aria-label="手机端主副图轮播">
+                  <div class="amz-mb-gallery" id="caseMbGallery">
+                    <div class="amz-mb-gallery__track" id="caseMbListingTrack"></div>
+                    <button class="amz-mb-arrow amz-mb-arrow--prev" id="caseMbListingPrev" type="button" aria-label="上一张">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8L10 12.5"/></svg>
+                    </button>
+                    <button class="amz-mb-arrow amz-mb-arrow--next" id="caseMbListingNext" type="button" aria-label="下一张">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg>
+                    </button>
+                    <span class="amz-mb-gallery__counter" id="caseMbListingCounter">1 / 9</span>
+                  </div>
+                  <div class="amz-mb-dots" id="caseMbListingDots"></div>
+                  <div class="amz-mb-product" id="caseMbProductInfo"></div>
+                </section>
+
+                <!-- 手机端 A+ 4:3 专版竖向模块流 -->
+                <section class="amz-mb-aplus" id="caseMbAplus" aria-label="手机端高级 A+ 预览">
+                  <div class="amz-mb-aplus__head">
+                    <span class="amz-mb-aplus__eyebrow">From the brand</span>
+                    <h4 class="amz-mb-aplus__title">手机端高级 A+（4:3 移动端专版）</h4>
+                  </div>
+                  <div class="amz-mb-aplus__stack" id="caseMbAplusStack"></div>
+                </section>
+              </div>
+
+              <div class="amz-phone__home" aria-hidden="true"><span></span></div>
+            </div>
+
+            <!-- 桌面宽屏下右侧配套说明与快捷定位卡 -->
+            <aside class="case-mobile__aside" id="caseMobileAside"></aside>
+          </div>
+        </div>
+
+        <!-- ======================== 3. 整体预览图（全套交付总览展板） ======================== -->
+        <div class="case-overview" id="caseOverviewView">
+          <div class="ov-board" id="caseOverviewBoard"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 点击作品卡片后的大图预览弹层 -->
   <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="作品大图预览">
     <div class="lightbox__backdrop" data-close></div>
@@ -959,6 +1308,6 @@
     </figure>
   </div>
 
-  <script src="./js/main.js?v=31" defer></script>
+  <script src="./js/main.js?v=41" defer></script>
 </body>
 </html>
